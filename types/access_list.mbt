@@ -5,10 +5,11 @@
 /// Declaring them up front is what EIP-2930 buys — the first access to
 /// something on the list is charged the warm price instead of the cold one —
 /// and a wrong list costs gas but never changes what the transaction does.
+#derive(Eq, Debug)
 pub struct AccessListItem {
   priv address : Address
   priv storage_keys : Array[Hex]
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for AccessListItem with fn output(self, logger) {
@@ -43,7 +44,7 @@ pub type AccessList = Array[AccessListItem]
 /// ```
 pub fn AccessListItem::new(
   address : Address,
-  storage_keys? : Array[Hex] = [],
+  storage_keys~ : Array[Hex] = [],
 ) -> AccessListItem raise CodecError {
   AccessListItem::checked(address, storage_keys.copy())
 }
@@ -63,7 +64,7 @@ fn AccessListItem::checked(
       )
     }
   }
-  AccessListItem::{ address, storage_keys }
+  AccessListItem::{ address, storage_keys, }
 }
 
 ///|
@@ -124,6 +125,7 @@ fn access_list_field(access_list : AccessList) -> @rlp.Item {
 /// `error` is the node reporting that the transaction it executed failed. The
 /// list it built up to that point still comes back, so a caller that does not
 /// look at `error` would sign an access list for a transaction that reverts.
+#derive(Eq, Debug)
 pub(all) struct AccessListEstimate {
   /// The slots the node saw the transaction touch.
   access_list : AccessList
@@ -131,7 +133,7 @@ pub(all) struct AccessListEstimate {
   gas_used : Quantity
   /// Why the executed transaction failed, when it did.
   error : String?
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for AccessListEstimate with fn output(self, logger) {

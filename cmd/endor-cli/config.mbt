@@ -39,6 +39,7 @@ fn default_config() -> String {
 
 ///|
 /// What can go wrong before any code is generated.
+#derive(Eq)
 pub(all) suberror ConfigError {
   /// A line that is not `key: value`, or an indent this reader does not
   /// understand.
@@ -46,7 +47,7 @@ pub(all) suberror ConfigError {
   /// The file parsed, but does not say where the ABIs are or where the
   /// output goes.
   Incomplete(String)
-} derive(Eq)
+}
 
 ///|
 pub impl Show for ConfigError with fn output(self, logger) {
@@ -112,7 +113,7 @@ pub fn parse_config(text : String) -> Config raise ConfigError {
   guard abi_out is Some(abi_out) && abi_out != "" else {
     raise Incomplete("`abi.out` says nothing: there is nowhere to write")
   }
-  { version, abi_in, abi_out }
+  { version, abi_in, abi_out, }
 }
 
 ///|

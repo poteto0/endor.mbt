@@ -4,6 +4,7 @@
 ///
 /// `number` and `hash` are absent for the *pending* block. The SDK asks for
 /// hashes rather than full transaction objects, so `transactions` is `TxHash`.
+#derive(Eq, Debug)
 pub(all) struct Block {
   /// The block's height — absent while it is still pending.
   number : UInt64?
@@ -22,7 +23,7 @@ pub(all) struct Block {
   base_fee_per_gas : Wei?
   /// The hashes of the transactions in the block, in execution order.
   transactions : Array[TxHash]
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for Block with fn output(self, logger) {

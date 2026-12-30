@@ -5,13 +5,14 @@
 /// alone says what a value means. Open, because an item has no invalid form —
 /// the rule that a number carries no leading zeros belongs to the number, so it
 /// lives in `Item::of_uint64` and `Item::of_bigint`.
+#derive(Eq, Debug)
 pub(all) enum Item {
   /// A run of bytes, encoded as itself with a length in front.
   Bytes(Bytes)
   /// A list, encoded as its items' encodings run together with a length in
   /// front. Nests to any depth.
   List(Array[Item])
-} derive(Eq, Debug)
+}
 
 ///|
 /// The RLP encoding of an item.
@@ -61,7 +62,7 @@ fn write(out : Array[Byte], item : Item) -> Unit {
 /// The length prefix, in whichever of the two forms fits: the length itself
 /// added to `offset`, or — past what a single byte can carry — the length
 /// written out and its own width added to `offset + 55`.
-fn write_header(out : Array[Byte], length : Int, offset : Int) -> Unit {
+fn write_header(out : Array[Byte], length : Int32, offset : Int32) -> Unit {
   if length <= 55 {
     out.push((offset + length).to_byte())
   } else {
@@ -79,7 +80,7 @@ fn write_header(out : Array[Byte], length : Int, offset : Int) -> Unit {
 ///
 /// Counting first and writing once keeps a small number cheap: eight bytes then
 /// trim allocates twice, and on `js` those shifts are `BigInt` arithmetic.
-fn byte_width(value : UInt64) -> Int {
+fn byte_width(value : UInt64) -> Int32 {
   let mut width = 0
   let mut left = value
   while left != 0UL {
@@ -93,7 +94,7 @@ fn byte_width(value : UInt64) -> Int {
 /// The same count for a length rather than a value. Separate because a length
 /// is a machine word on every backend, while `UInt64` is a `BigInt` on `js` —
 /// widening one only to count its bytes is the arithmetic this avoids.
-fn length_width(length : Int) -> Int {
+fn length_width(length : Int32) -> Int32 {
   let mut width = 0
   let mut left = length
   while left != 0 {

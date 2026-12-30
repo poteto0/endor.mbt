@@ -14,6 +14,7 @@
 ///   _ => "fine"
 /// }
 /// ```
+#derive(Eq)
 pub(all) suberror CodegenError {
   /// The document does not parse as JSON, or is not a JSON array of ABI
   /// members.
@@ -23,7 +24,7 @@ pub(all) suberror CodegenError {
   InvalidAbi(String)
   /// The requested struct name is not a MoonBit type identifier.
   InvalidName(String)
-} derive(Eq)
+}
 
 ///|
 pub impl Show for CodegenError with fn output(self, logger) {

@@ -35,6 +35,7 @@
 /// The same value describes both of EIP-3009's transfers, which differ in
 /// nothing but their type name; which one it is signed as is chosen by
 /// `transfer_typed_data` or `receive_typed_data`.
+#derive(Eq, @debug.Debug)
 pub struct Authorization {
   priv from : @types.Address
   priv to : @types.Address
@@ -42,7 +43,7 @@ pub struct Authorization {
   priv valid_after : BigInt
   priv valid_before : BigInt
   priv nonce : @types.Hex
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Describe an authorization.
@@ -55,7 +56,7 @@ pub fn Authorization::new(
   from~ : @types.Address,
   to~ : @types.Address,
   value~ : BigInt,
-  valid_after? : BigInt = 0,
+  valid_after~ : BigInt = 0,
   valid_before~ : BigInt,
   nonce~ : @types.Hex,
 ) -> Authorization raise @types.CodecError {
@@ -68,7 +69,7 @@ pub fn Authorization::new(
     )
   }
   check_nonce(nonce)
-  Authorization::{ from, to, value, valid_after, valid_before, nonce }
+  Authorization::{ from, to, value, valid_after, valid_before, nonce, }
 }
 
 ///|
@@ -174,10 +175,11 @@ fn Authorization::typed_data(
 ///
 /// Only the account that signed it may cancel it, which is why this carries an
 /// `authorizer` rather than reusing the transfer's `from`.
+#derive(Eq, @debug.Debug)
 pub struct CancelAuthorization {
   priv authorizer : @types.Address
   priv nonce : @types.Hex
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Describe a cancellation. The `nonce` is the one the authorization being
@@ -187,7 +189,7 @@ pub fn CancelAuthorization::new(
   nonce~ : @types.Hex,
 ) -> CancelAuthorization raise @types.CodecError {
   check_nonce(nonce)
-  CancelAuthorization::{ authorizer, nonce }
+  CancelAuthorization::{ authorizer, nonce, }
 }
 
 ///|
@@ -254,7 +256,7 @@ fn document(
 /// token: it is `name()`, and it must match byte for byte.
 pub fn domain(
   name~ : String,
-  version? : String = "1",
+  version~ : String = "1",
   chain_id~ : @types.ChainId,
   token~ : @types.Address,
 ) -> @eip712.TypedDataDomain raise @types.CodecError {

@@ -44,7 +44,7 @@ pub struct Subscription {
 /// `EventSource` implementation returns from `subscribe`; callers of the typed
 /// helpers get one back rather than building it.
 pub fn Subscription::new(cancel : () -> Unit) -> Subscription {
-  Subscription::{ cancel: Some(cancel) }
+  Subscription::{ cancel: Some(cancel), }
 }
 
 ///|

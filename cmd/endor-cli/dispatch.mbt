@@ -6,7 +6,7 @@ struct Command {
   /// The heading it is listed under in `endor-cli help`.
   section : String
   blurb : String
-  run : (Array[String]) -> Int
+  run : (Array[String]) -> Int32
   usage : () -> Unit
 }
 
@@ -61,7 +61,7 @@ fn find_command(name : String) -> Command? {
 ///
 /// An unknown subcommand is a failure rather than a no-op — a typo'd command
 /// that exits 0 is a build script that reports success for work it never did.
-fn dispatch(command : String, args : Array[String]) -> Int {
+fn dispatch(command : String, args : Array[String]) -> Int32 {
   guard find_command(command) is Some(entry) else {
     return refuse("endor-cli: unknown subcommand `\{command}`", print_usage)
   }
@@ -80,7 +80,7 @@ fn dispatch(command : String, args : Array[String]) -> Int {
 /// Help asked for is help printed on stdout and an exit code of 0: it is what
 /// the caller wanted, not a failure. Help printed *because* of a mistake is
 /// reported by whoever caught the mistake, and exits non-zero there.
-fn handle_help(args : Array[String]) -> Int {
+fn handle_help(args : Array[String]) -> Int32 {
   match args {
     [] => {
       print_usage()
@@ -134,7 +134,7 @@ const NAME_COLUMN = 10
 /// stream is stdout, which is not where a diagnostic belongs, because neither
 /// `moonbitlang/core` nor `moonbitlang/x` exposes stderr; the exit code carries
 /// the signal in the meantime.
-fn refuse(message : String, usage : () -> Unit) -> Int {
+fn refuse(message : String, usage : () -> Unit) -> Int32 {
   println(message)
   println("")
   usage()

@@ -111,7 +111,7 @@ pub fn TypedData::digest(
 ///|
 fn domain_separator_bytes(
   domain : TypedDataDomain,
-  cache? : Map[String, Bytes] = Map([]),
+  cache~ : Map[String, Bytes] = Map([]),
 ) -> Bytes raise @types.CodecError {
   let types : Map[String, Array[TypedDataField]] = Map([
     (DOMAIN_TYPE, domain.fields()),
@@ -228,7 +228,7 @@ fn encode_data(
   types : Map[String, Array[TypedDataField]],
   type_name : String,
   value : Json,
-  cache? : Map[String, Bytes] = Map([]),
+  cache~ : Map[String, Bytes] = Map([]),
 ) -> Bytes raise @types.CodecError {
   guard value is Object(members) else {
     raise @types.InvalidJson("\{type_name} value must be an object")
@@ -254,7 +254,7 @@ fn encode_value(
   types : Map[String, Array[TypedDataField]],
   type_name : String,
   value : Json,
-  cache? : Map[String, Bytes] = Map([]),
+  cache~ : Map[String, Bytes] = Map([]),
 ) -> Bytes raise @types.CodecError {
   if array_element(type_name) is Some((element, _)) {
     guard value is Array(items) else {

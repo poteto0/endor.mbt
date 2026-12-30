@@ -14,12 +14,13 @@
 ///   { ty: Uint(256), indexed: false },
 /// ]
 /// ```
+#derive(Eq, Debug)
 pub(all) struct EventParam {
   /// The declared type, exactly as it would be spelled in the signature.
   ty : AbiType
   /// `indexed` — the value is a topic rather than part of `data`.
   indexed : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for EventParam with fn output(self, logger) {
@@ -58,7 +59,7 @@ pub struct Event {
   /// Just the non-indexed ones' types: the block `data` actually holds.
   in_data : Array[AbiType]
   /// How many topics after the first a log of this event must carry.
-  indexed : Int
+  indexed : Int32
 }
 
 ///|

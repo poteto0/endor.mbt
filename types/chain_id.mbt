@@ -1,9 +1,10 @@
 ///|
 /// An EIP-155 chain id. Carried on the wire as a minimal `0x`-prefixed hex
 /// quantity (e.g. mainnet is `"0x1"`).
+#derive(Eq, Debug)
 pub struct ChainId {
   priv value : UInt64
-} derive(Eq, Debug)
+}
 
 ///|
 /// Build a chain id from a raw numeric value.
@@ -20,55 +21,55 @@ pub fn ChainId::to_uint64(self : ChainId) -> UInt64 {
 ///|
 /// Ethereum mainnet (`1`).
 pub fn ChainId::mainnet() -> ChainId {
-  ChainId::{ value: 1 }
+  ChainId::{ value: 1, }
 }
 
 ///|
 /// Sepolia testnet (`11155111`).
 pub fn ChainId::sepolia() -> ChainId {
-  ChainId::{ value: 11155111 }
+  ChainId::{ value: 11155111, }
 }
 
 ///|
 /// Holesky testnet (`17000`).
 pub fn ChainId::holesky() -> ChainId {
-  ChainId::{ value: 17000 }
+  ChainId::{ value: 17000, }
 }
 
 ///|
 /// OP Mainnet (`10`).
 pub fn ChainId::optimism() -> ChainId {
-  ChainId::{ value: 10 }
+  ChainId::{ value: 10, }
 }
 
 ///|
 /// Arbitrum One (`42161`).
 pub fn ChainId::arbitrum() -> ChainId {
-  ChainId::{ value: 42161 }
+  ChainId::{ value: 42161, }
 }
 
 ///|
 /// Polygon PoS mainnet (`137`).
 pub fn ChainId::polygon() -> ChainId {
-  ChainId::{ value: 137 }
+  ChainId::{ value: 137, }
 }
 
 ///|
 /// Polygon Amoy testnet (`80002`) — the PoS testnet that replaced Mumbai.
 pub fn ChainId::amoy() -> ChainId {
-  ChainId::{ value: 80002 }
+  ChainId::{ value: 80002, }
 }
 
 ///|
 /// Base mainnet (`8453`).
 pub fn ChainId::base() -> ChainId {
-  ChainId::{ value: 8453 }
+  ChainId::{ value: 8453, }
 }
 
 ///|
 /// Parse a `0x`-prefixed hex quantity into a chain id.
 pub fn ChainId::from_hex(s : String) -> ChainId raise CodecError {
-  ChainId::{ value: parse_quantity(s, what="chain id") }
+  ChainId::{ value: parse_quantity(s, what="chain id"), }
 }
 
 ///|

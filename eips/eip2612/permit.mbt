@@ -36,13 +36,14 @@
 /// The three numbers are `BigInt` because that is what `uint256` is — `value`
 /// is in the token's own smallest unit, exactly as `@erc20.Erc20`'s amounts
 /// are, and `deadline` is seconds since the epoch.
+#derive(Eq, @debug.Debug)
 pub struct Permit {
   priv owner : @types.Address
   priv spender : @types.Address
   priv value : BigInt
   priv nonce : BigInt
   priv deadline : BigInt
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Describe an approval.
@@ -61,7 +62,7 @@ pub fn Permit::new(
   check_uint256(value, what="value")
   check_uint256(nonce, what="nonce")
   check_uint256(deadline, what="deadline")
-  Permit::{ owner, spender, value, nonce, deadline }
+  Permit::{ owner, spender, value, nonce, deadline, }
 }
 
 ///|
@@ -147,7 +148,7 @@ pub fn Permit::typed_data(
 /// `DOMAIN_SEPARATOR()` is how you find out which you are holding.
 pub fn domain(
   name~ : String,
-  version? : String = "1",
+  version~ : String = "1",
   chain_id~ : @types.ChainId,
   token~ : @types.Address,
 ) -> @eip712.TypedDataDomain raise @types.CodecError {

@@ -13,6 +13,7 @@
 ///   _ => fail("expected an error")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub(all) suberror CodecError {
   /// The string is not a valid `0x`-prefixed hex value.
   InvalidHex(String)
@@ -34,7 +35,7 @@ pub(all) suberror CodecError {
   /// its field allows, or naming something the document never defines. The
   /// form is fine; what it says is not.
   InvalidValue(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the variant list stays
@@ -81,6 +82,7 @@ pub fn CodecError::is_retryable(_self : CodecError) -> Bool {
 ///   _ => fail("expected an error")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub(all) suberror AbiError {
   /// A type that cannot appear in an ABI: a bit width that is not a multiple
   /// of 8, `bytes0`, a fixed array of negative length.
@@ -91,7 +93,7 @@ pub(all) suberror AbiError {
   /// Encoded data that cannot be read back as the expected types: too short,
   /// or an offset or length pointing outside it.
   InvalidData(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, for the same reason

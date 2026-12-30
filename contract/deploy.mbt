@@ -22,8 +22,8 @@
 /// ```
 pub fn deployment_data(
   bytecode~ : @types.Hex,
-  inputs? : Array[@abi.AbiType] = [],
-  args? : Array[@abi.AbiValue] = [],
+  inputs~ : Array[@abi.AbiType] = [],
+  args~ : Array[@abi.AbiValue] = [],
 ) -> @types.Hex raise ContractError {
   let arguments = @abi.encode(inputs, args) catch { e => raise Abi(e) }
   bytecode.concat(arguments)
@@ -43,7 +43,7 @@ pub async fn[P : @provider.Provider] send_deployment(
   inputs? : Array[@abi.AbiType],
   args? : Array[@abi.AbiValue],
   value? : @types.Wei,
-  errors? : Array[ErrorDef] = [],
+  errors~ : Array[ErrorDef] = [],
 ) -> @types.TxHash raise ContractError {
   let data = deployment_data(bytecode~, inputs?, args?)
   let request = @types.TransactionRequest::new(from, data~, value?)
@@ -79,10 +79,10 @@ pub async fn[P : @provider.Provider] deploy(
   inputs? : Array[@abi.AbiType],
   args? : Array[@abi.AbiValue],
   value? : @types.Wei,
-  errors? : Array[ErrorDef] = [],
-  confirmations? : Int,
-  timeout? : Int,
-  poll_interval? : Int,
+  errors~ : Array[ErrorDef] = [],
+  confirmations? : Int32,
+  timeout? : Int32,
+  poll_interval? : Int32,
 ) -> Contract raise ContractError {
   let hash = send_deployment(
     provider,

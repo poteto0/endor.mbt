@@ -14,14 +14,15 @@
 ///   content="0x88df016429689c079f3b2f6ad39fa052532c56795b733da78a91ebe6a713944b",
 /// )
 /// ```
+#derive(Eq, Debug)
 pub struct TxHash {
   priv inner : String
-} derive(Eq, Debug)
+}
 
 ///|
 /// Parse and validate a 32-byte hex transaction hash.
 pub fn TxHash::from_string(s : String) -> TxHash raise CodecError {
-  TxHash::{ inner: parse_hash32(s, what="transaction hash") }
+  TxHash::{ inner: parse_hash32(s, what="transaction hash"), }
 }
 
 ///|

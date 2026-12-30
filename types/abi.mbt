@@ -12,17 +12,18 @@
 /// // string[] — a dynamic array of dynamic elements
 /// let names = @types.AbiType::Array(String)
 /// ```
+#derive(Eq, Debug)
 pub(all) enum AbiType {
   /// `uintN`, where `N` is a multiple of 8 in `8..=256`.
-  Uint(Int)
+  Uint(Int32)
   /// `intN`, where `N` is a multiple of 8 in `8..=256`.
-  Int(Int)
+  Int(Int32)
   /// `address` — 20 bytes, right-aligned in its word.
   Address
   /// `bool` — a word holding 0 or 1.
   Bool
   /// `bytesN`, where `N` is in `1..=32`; left-aligned in its word.
-  FixedBytes(Int)
+  FixedBytes(Int32)
   /// `bytes` — a dynamic byte string.
   Bytes
   /// `string` — a dynamic byte string carrying UTF-8.
@@ -30,10 +31,10 @@ pub(all) enum AbiType {
   /// `T[]` — a dynamic array.
   Array(AbiType)
   /// `T[k]` — a fixed-length array.
-  FixedArray(AbiType, Int)
+  FixedArray(AbiType, Int32)
   /// `(T1,T2,…)` — a tuple, which is what a `struct` is on the wire.
   Tuple(Array[AbiType])
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for AbiType with fn output(self, logger) {
@@ -53,6 +54,7 @@ pub impl Show for AbiType with fn output(self, logger) {
 ///   Uint(1000N),
 /// ]
 /// ```
+#derive(Eq, Debug)
 pub(all) enum AbiValue {
   /// For `uintN`. Must be non-negative and below `2^N`.
   Uint(BigInt)
@@ -70,7 +72,7 @@ pub(all) enum AbiValue {
   Array(Array[AbiValue])
   /// For a tuple, i.e. a `struct`.
   Tuple(Array[AbiValue])
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for AbiValue with fn output(self, logger) {
@@ -81,7 +83,10 @@ pub impl Show for AbiValue with fn output(self, logger) {
 /// `bits` if `uintN` / `intN` can have that width, `InvalidAbiType` otherwise.
 /// `what` names which of the two is being checked, so the message spells the
 /// type the caller wrote.
-pub fn AbiType::checked_bits(bits : Int, what~ : String) -> Int raise AbiError {
+pub fn AbiType::checked_bits(
+  bits : Int32,
+  what~ : String,
+) -> Int32 raise AbiError {
   guard @codec.is_valid_bits(bits) else {
     raise InvalidAbiType(
       "\{what}\{bits}: width must be a multiple of 8 in 8..=256",
@@ -92,7 +97,7 @@ pub fn AbiType::checked_bits(bits : Int, what~ : String) -> Int raise AbiError {
 
 ///|
 /// `n` if `bytesN` can have that size, `InvalidAbiType` otherwise.
-pub fn AbiType::checked_bytes_size(n : Int) -> Int raise AbiError {
+pub fn AbiType::checked_bytes_size(n : Int32) -> Int32 raise AbiError {
   guard @codec.is_valid_bytes_size(n) else {
     raise InvalidAbiType("bytes\{n}: size must be in 1..=32")
   }
@@ -101,7 +106,7 @@ pub fn AbiType::checked_bytes_size(n : Int) -> Int raise AbiError {
 
 ///|
 /// `k` if `T[k]` can have that length, `InvalidAbiType` otherwise.
-pub fn AbiType::checked_array_size(k : Int) -> Int raise AbiError {
+pub fn AbiType::checked_array_size(k : Int32) -> Int32 raise AbiError {
   guard @codec.is_valid_array_size(k) else {
     raise InvalidAbiType("T[\{k}]: length cannot be negative")
   }
@@ -112,7 +117,10 @@ pub fn AbiType::checked_array_size(k : Int) -> Int raise AbiError {
 /// `n` if a `uintN` of this width holds it, `AbiError` otherwise — the width
 /// rule and the range rule in the order a caller needs them, since `uint7` is
 /// wrong about the type and `uint8(300)` about the value.
-pub fn AbiValue::checked_uint(n : BigInt, bits~ : Int) -> BigInt raise AbiError {
+pub fn AbiValue::checked_uint(
+  n : BigInt,
+  bits~ : Int32,
+) -> BigInt raise AbiError {
   let bits = AbiType::checked_bits(bits, what="uint")
   guard @codec.fits_uint(n, bits~) else {
     raise InvalidValue("uint\{bits} cannot hold \{n}")
@@ -122,7 +130,10 @@ pub fn AbiValue::checked_uint(n : BigInt, bits~ : Int) -> BigInt raise AbiError 
 
 ///|
 /// `n` if an `intN` of this width holds it, `AbiError` otherwise.
-pub fn AbiValue::checked_int(n : BigInt, bits~ : Int) -> BigInt raise AbiError {
+pub fn AbiValue::checked_int(
+  n : BigInt,
+  bits~ : Int32,
+) -> BigInt raise AbiError {
   let bits = AbiType::checked_bits(bits, what="int")
   guard @codec.fits_int(n, bits~) else {
     raise InvalidValue("int\{bits} cannot hold \{n}")
@@ -184,7 +195,7 @@ pub fn AbiType::is_dynamic(self : AbiType) -> Bool {
 /// How many hex digits this type occupies in the head of the block it belongs
 /// to: one word for a dynamic type (its offset) and for every scalar, and the
 /// flattened size of a static compound, which is written inline.
-pub fn AbiType::head_digits(self : AbiType) -> Int {
+pub fn AbiType::head_digits(self : AbiType) -> Int32 {
   if self.is_dynamic() {
     return @codec.WORD_DIGITS
   }

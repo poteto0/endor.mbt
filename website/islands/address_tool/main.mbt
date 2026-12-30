@@ -15,7 +15,7 @@ struct View {
 ///|
 fn View::new() -> View {
   // vitalik.eth, in the EIP-55 spelling, so the demo starts on a valid one
-  { typed: @ui.input_of("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045") }
+  { typed: @ui.input_of("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"), }
 }
 
 ///|

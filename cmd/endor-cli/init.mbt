@@ -4,7 +4,7 @@
 /// The file is four lines and `abi` refuses to run without it, so the first
 /// thing anyone does with this CLI is type it out of the usage text. That is
 /// also where the mistake gets made, and it surfaces much later.
-fn handle_init(args : Array[String]) -> Int {
+fn handle_init(args : Array[String]) -> Int32 {
   guard args is [] else {
     return refuse(
       "endor-cli init: unexpected argument `\{args[0]}`",
@@ -21,7 +21,7 @@ fn handle_init(args : Array[String]) -> Int {
 /// somewhere the CLI never does. It also creates the input directory the config
 /// names, so `init` leaves a project where `abi` runs. Nothing here overwrites:
 /// an `endor.yaml` already there is the caller's.
-fn init_in(dir : String) -> Int {
+fn init_in(dir : String) -> Int32 {
   let path = join(dir, CONFIG_FILE)
   if @fs.path_exists(path) {
     println("\{path} is already here; left alone")
@@ -45,7 +45,7 @@ fn init_in(dir : String) -> Int {
 /// Read back off disk rather than taken from `default_config`, because where the
 /// config was already there it is the caller's file that decides. It is also the
 /// only check that an `endor.yaml` in place is one `abi` will accept.
-fn ensure_inputs(dir : String, path : String) -> Int {
+fn ensure_inputs(dir : String, path : String) -> Int32 {
   let config = read_config(path~) catch {
     e => {
       println("error: \{path}: \{e}")

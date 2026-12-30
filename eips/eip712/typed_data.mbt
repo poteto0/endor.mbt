@@ -13,10 +13,11 @@
 ///   )
 /// }
 /// ```
+#derive(Eq, Debug)
 pub struct TypedDataField {
   priv name : String
   priv type_name : String
-} derive(Eq, Debug)
+}
 
 ///|
 /// Declare a member. Whether the type resolves is `TypedData::new`'s job, since
@@ -37,7 +38,7 @@ pub fn TypedDataField::new(
       "typed data field \{name} has an invalid type: \{type_name}",
     )
   }
-  TypedDataField::{ name, type_name }
+  TypedDataField::{ name, type_name, }
 }
 
 ///|
@@ -70,13 +71,14 @@ pub fn TypedDataField::to_json(self : TypedDataField) -> Json {
 ///   )
 /// }
 /// ```
+#derive(Eq, Debug)
 pub struct TypedDataDomain {
   priv name : String?
   priv version : String?
   priv chain_id : @types.ChainId?
   priv verifying_contract : @types.Address?
   priv salt : @types.Hex?
-} derive(Eq, Debug)
+}
 
 ///|
 /// Describe a signing domain. `salt` is the rarely used last resort of the
@@ -95,7 +97,7 @@ pub fn TypedDataDomain::new(
       )
     }
   }
-  TypedDataDomain::{ name, version, chain_id, verifying_contract, salt }
+  TypedDataDomain::{ name, version, chain_id, verifying_contract, salt, }
 }
 
 ///|
@@ -107,7 +109,7 @@ pub fn TypedDataDomain::new(
 /// `check_separator` catches; a `salt`-based domain wants `TypedDataDomain::new`.
 pub fn TypedDataDomain::for_token(
   name~ : String,
-  version? : String = "1",
+  version~ : String = "1",
   chain_id~ : @types.ChainId,
   token~ : @types.Address,
 ) -> TypedDataDomain raise @types.CodecError {
@@ -121,13 +123,13 @@ pub fn TypedDataDomain::for_token(
 pub fn TypedDataDomain::fields(self : TypedDataDomain) -> Array[TypedDataField] {
   let fields = []
   if self.name is Some(_) {
-    fields.push(TypedDataField::{ name: "name", type_name: "string" })
+    fields.push(TypedDataField::{ name: "name", type_name: "string", })
   }
   if self.version is Some(_) {
-    fields.push(TypedDataField::{ name: "version", type_name: "string" })
+    fields.push(TypedDataField::{ name: "version", type_name: "string", })
   }
   if self.chain_id is Some(_) {
-    fields.push(TypedDataField::{ name: "chainId", type_name: "uint256" })
+    fields.push(TypedDataField::{ name: "chainId", type_name: "uint256", })
   }
   if self.verifying_contract is Some(_) {
     fields.push(TypedDataField::{
@@ -136,7 +138,7 @@ pub fn TypedDataDomain::fields(self : TypedDataDomain) -> Array[TypedDataField] 
     })
   }
   if self.salt is Some(_) {
-    fields.push(TypedDataField::{ name: "salt", type_name: "bytes32" })
+    fields.push(TypedDataField::{ name: "salt", type_name: "bytes32", })
   }
   fields
 }
@@ -193,12 +195,13 @@ pub fn TypedDataDomain::to_json(self : TypedDataDomain) -> Json {
 ///   inspect(mail.primary_type(), content="Mail")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub struct TypedData {
   priv types : Map[String, Array[TypedDataField]]
   priv primary_type : String
   priv domain : TypedDataDomain
   priv message : Json
-} derive(Eq, Debug)
+}
 
 ///|
 /// Assemble and validate a document.
@@ -240,7 +243,7 @@ pub fn TypedData::new(
     raise @types.InvalidValue("primaryType \{primary_type} is not defined")
   }
   validate_value(types, primary_type, message, path=primary_type)
-  TypedData::{ types, primary_type, domain, message }
+  TypedData::{ types, primary_type, domain, message, }
 }
 
 ///|
@@ -284,7 +287,7 @@ fn fields_to_json(fields : Array[TypedDataField]) -> Json {
 ///
 /// Only the outermost suffix is taken off, so `uint256[2][]` reads as an
 /// unbounded array of `uint256[2]` and recursion handles the rest.
-fn array_element(type_name : String) -> (String, Int?)? {
+fn array_element(type_name : String) -> (String, Int32?)? {
   guard type_name.has_suffix("]") else { return None }
   let body = type_name[0:type_name.length() - 1].to_owned()
   guard body.rev_find("[") is Some(open) else { return None }
@@ -316,7 +319,7 @@ fn base_type(type_name : String) -> String {
 /// Parse a decimal size — an array length, or the bit width or byte count in an
 /// elementary type's name. `None` when it is not digits, or is long enough to
 /// be a denial of service rather than a size.
-fn parse_size(s : String) -> Int? {
+fn parse_size(s : String) -> Int32? {
   guard s.length() > 0 && s.length() <= 3 else { return None }
   let mut n = 0
   for c in s {
@@ -374,7 +377,7 @@ fn is_elementary(type_name : String) -> Bool {
 ///|
 /// The number in `bytes32` / `uint256` / `int8`, when the name is that prefix
 /// followed by digits.
-fn elementary_size(type_name : String, prefix~ : String) -> Int? {
+fn elementary_size(type_name : String, prefix~ : String) -> Int32? {
   guard type_name.has_prefix(prefix) else { return None }
   parse_size(type_name[prefix.length():].to_owned())
 }
@@ -528,7 +531,7 @@ fn integer_value(
 /// string, which is what wallets' own examples do.
 fn validate_integer(
   value : Json,
-  bits : Int,
+  bits : Int32,
   signed~ : Bool,
   path~ : String,
   type_name~ : String,

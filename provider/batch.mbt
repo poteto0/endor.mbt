@@ -8,15 +8,16 @@
 /// )
 /// inspect(call.method_name(), content="eth_chainId")
 /// ```
+#derive(Eq, @debug.Debug)
 pub struct BatchCall {
   priv method_name : String
   priv params : Json
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Build one call of a batch.
 pub fn BatchCall::new(method_name~ : String, params~ : Json) -> BatchCall {
-  BatchCall::{ method_name, params }
+  BatchCall::{ method_name, params, }
 }
 
 ///|
@@ -56,7 +57,7 @@ pub fn BatchCall::params(self : BatchCall) -> Json {
 pub async fn[P : Provider] request_many(
   p : P,
   calls : Array[BatchCall],
-  max_concurrent? : Int,
+  max_concurrent? : Int32,
 ) -> Array[Result[Json, ProviderError]] raise ProviderError {
   let tasks : Array[async () -> Result[Json, ProviderError]] = calls.map(one => {
     () => {

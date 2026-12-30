@@ -184,7 +184,7 @@ pub fn input_of(initial : String) -> @signals.Signal[String] {
 /// `Wei::from_units` raises: an amount finer than the currency carries is
 /// refused rather than rounded. What is left out here is the option — a widget
 /// re-parsing on every keystroke asks far more often than it is answered yes.
-pub fn units_of_decimal(amount : String, decimals : Int) -> BigInt? {
+pub fn units_of_decimal(amount : String, decimals : Int32) -> BigInt? {
   Some(@endor.Wei::from_units(amount.trim().to_owned(), decimals~).to_bigint()) catch {
     _ => None
   }
@@ -193,6 +193,6 @@ pub fn units_of_decimal(amount : String, decimals : Int) -> BigInt? {
 ///|
 /// Render `units` of a currency with `decimals` decimal places back as a
 /// human-readable amount — the inverse of `units_of_decimal`.
-pub fn decimal_of_units(units : BigInt, decimals : Int) -> String {
+pub fn decimal_of_units(units : BigInt, decimals : Int32) -> String {
   @endor.Wei::from_bigint(units).to_units(decimals~)
 }

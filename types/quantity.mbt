@@ -23,9 +23,10 @@ fn format_quantity(value : UInt64) -> String {
 /// through this one type.
 ///
 /// Values larger than 64 bits are out of range here; use `Wei` for those.
+#derive(Eq, Debug)
 pub struct Quantity {
   priv value : UInt64
-} derive(Eq, Debug)
+}
 
 ///|
 /// Build a quantity from a raw numeric value.
@@ -42,7 +43,7 @@ pub fn Quantity::to_uint64(self : Quantity) -> UInt64 {
 ///|
 /// Parse a `0x`-prefixed hex quantity.
 pub fn Quantity::from_hex(s : String) -> Quantity raise CodecError {
-  Quantity::{ value: parse_quantity(s, what="quantity") }
+  Quantity::{ value: parse_quantity(s, what="quantity"), }
 }
 
 ///|

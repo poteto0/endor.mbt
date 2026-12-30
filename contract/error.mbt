@@ -17,6 +17,7 @@
 ///   _ => "fine"
 /// }
 /// ```
+#derive(Eq)
 pub(all) suberror ContractError {
   /// The call itself failed: rejected, unreachable, or reverted with nothing
   /// this layer could read.
@@ -44,9 +45,9 @@ pub(all) suberror ContractError {
     selector~ : @types.Hex,
     name~ : String?,
     args~ : Array[@types.AbiValue],
-    data~ : @types.Hex
+    data~ : @types.Hex,
   )
-} derive(Eq)
+}
 
 ///|
 /// Written out rather than derived from `Debug`, unlike the errors below it:
@@ -116,7 +117,7 @@ pub fn ContractError::is_retryable(self : ContractError) -> Bool {
 /// The EIP-1193 / EIP-1474 code underneath, when the failure came from the
 /// wallet or the node. `None` once the ABI layer has read the revert: a decoded
 /// `Revert` or `Panic` is no longer a numbered protocol error.
-pub fn ContractError::code(self : ContractError) -> Int? {
+pub fn ContractError::code(self : ContractError) -> Int32? {
   match self {
     Rpc(e) => e.code()
     _ => None

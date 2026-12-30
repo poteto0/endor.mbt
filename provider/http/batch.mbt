@@ -2,7 +2,7 @@
 /// One call sitting in the window: what was asked, under which id, and the
 /// answer the sender writes back into it.
 priv struct Pending {
-  id : Int
+  id : Int32
   method_name : String
   params : Json
   mut answer : Result[Json, @provider.ProviderError]?
@@ -57,7 +57,7 @@ async fn[T : HttpTransport] HttpProvider::send_batched(
 ) -> Json raise @provider.ProviderError {
   let id = self.next_id
   self.next_id = id + 1
-  let slot = Pending::{ id, method_name, params, answer: None }
+  let slot = Pending::{ id, method_name, params, answer: None, }
   window.pending.push(slot)
   if window.pending.length() >= window.policy.max_size() {
     window.filled.broadcast()
@@ -177,7 +177,7 @@ async fn[T : HttpTransport] HttpProvider::deliver(
 async fn[T : HttpTransport] HttpProvider::post_batch(
   self : HttpProvider[T],
   batch : Array[Pending],
-) -> Map[Int, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
+) -> Map[Int32, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
   // The bytes are frozen before the first attempt, so a retry resends them
   // rather than building them again.
   let body = Json::array(
@@ -205,12 +205,12 @@ async fn[T : HttpTransport] HttpProvider::post_batch(
 fn read_answers(
   batch : Array[Pending],
   parsed : Json,
-) -> Map[Int, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
+) -> Map[Int32, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
   guard parsed is Array(elements) else {
     raise @provider.MalformedResponse("batch response is not an array")
   }
   let sent = Set::from_iter(batch.iter().map(slot => slot.id))
-  let answers : Map[Int, Result[Json, @provider.ProviderError]] = Map([])
+  let answers : Map[Int32, Result[Json, @provider.ProviderError]] = Map([])
   for element in elements {
     guard element is Object(fields) else {
       raise @provider.MalformedResponse(

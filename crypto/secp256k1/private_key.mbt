@@ -27,7 +27,7 @@ pub struct PrivateKey {
 /// ```
 pub fn PrivateKey::from_bytes(
   bytes : Bytes,
-  strict? : Bool = true,
+  strict~ : Bool = true,
 ) -> PrivateKey raise CurveError {
   guard !strict || bytes.length() == COORD_BYTES else {
     raise InvalidLength("need \{COORD_BYTES * 8} bits")
@@ -39,7 +39,7 @@ pub fn PrivateKey::from_bytes(
   let (x, y) = scalar_base_mult(scalar)
   // Encode once: the point never changes, and the tagged bytes are the only
   // form anything asks for.
-  { scalar, public_key: uncompressed(x, y) }
+  { scalar, public_key: uncompressed(x, y), }
 }
 
 ///|

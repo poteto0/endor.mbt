@@ -1,6 +1,6 @@
 ///|
 /// check top (256-n) bits are all zero
-fn _is_valid_uint_bits_word(word : BigInt, bits : Int) -> Bool {
+fn _is_valid_uint_bits_word(word : BigInt, bits : Int32) -> Bool {
   if bits == 256 {
     return true
   }
@@ -10,7 +10,7 @@ fn _is_valid_uint_bits_word(word : BigInt, bits : Int) -> Bool {
 
 ///|
 /// Check top (256-n) bits are valid sign extension for intN
-fn _is_valid_int_bits_word(word : BigInt, bits : Int) -> Bool {
+fn _is_valid_int_bits_word(word : BigInt, bits : Int32) -> Bool {
   if bits == 256 {
     return true
   }
@@ -36,6 +36,6 @@ fn _is_valid_address_word(word : StringView) -> Bool {
 ///|
 /// bytesN of abi is right padded
 /// size + all zero
-fn _is_valid_bytes_word(word : StringView, size : Int) -> Bool {
+fn _is_valid_bytes_word(word : StringView, size : Int32) -> Bool {
   @codec.is_zero_digits(word[size * 2:])
 }

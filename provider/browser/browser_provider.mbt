@@ -12,7 +12,7 @@ pub struct BrowserProvider {
 /// The one place that defaults a wallet's fields, so `detect` and
 /// `on_announce` cannot drift apart.
 fn BrowserProvider::over(eth : @js.Ethereum) -> BrowserProvider {
-  BrowserProvider::{ eth, retry: @provider.RetryPolicy::default() }
+  BrowserProvider::{ eth, retry: @provider.RetryPolicy::default(), }
 }
 
 ///|
@@ -23,7 +23,7 @@ pub fn BrowserProvider::with_retry(
   self : BrowserProvider,
   policy : @provider.RetryPolicy,
 ) -> BrowserProvider {
-  { ..self, retry: policy }
+  { ..self, retry: policy, }
 }
 
 ///|

@@ -73,19 +73,19 @@ pub async fn retry_loop_of(
 ///
 /// A minute: past every backoff this loop runs, and short of the quota windows a
 /// hosted RPC hands out.
-const MAX_RETRY_AFTER_S : Int = 60
+const MAX_RETRY_AFTER_S : Int32 = 60
 
 ///|
 /// How long the node asked to be left alone for. Only an HTTP response carries
 /// such a request, and only `provider/http/endpoint` reads one off the wire.
-fn retry_after_seconds(error : ProviderError) -> Int? {
+fn retry_after_seconds(error : ProviderError) -> Int32? {
   guard error is HttpStatus(info~, ..) else { return None }
   info.retry_after()
 }
 
 ///|
 /// The wait before the second attempt.
-fn first_delay(strategy : @async.RetryMethod) -> Int {
+fn first_delay(strategy : @async.RetryMethod) -> Int32 {
   match strategy {
     Immediate => 0
     FixedDelay(delay) => delay
@@ -96,7 +96,7 @@ fn first_delay(strategy : @async.RetryMethod) -> Int {
 ///|
 /// The wait after one that was `delay` — the growth `ExponentialDelay`
 /// describes, and no growth at all for the other two.
-fn next_delay(strategy : @async.RetryMethod, delay : Int) -> Int {
+fn next_delay(strategy : @async.RetryMethod, delay : Int32) -> Int32 {
   match strategy {
     Immediate | FixedDelay(_) => delay
     ExponentialDelay(factor~, maximum~, ..) => {

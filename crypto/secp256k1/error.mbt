@@ -13,6 +13,7 @@
 ///   _ => fail("expected an error")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub(all) suberror CurveError {
   /// A run of bytes of the wrong width: a scalar or a digest that is not 32
   /// bytes, a signature that is not 65. For a key it is checked only when the
@@ -23,7 +24,7 @@ pub(all) suberror CurveError {
   /// A signature whose halves are out of range, whose `s` is the high one of
   /// the pair EIP-2 forbids, or which recovers no public key at all.
   InvalidSignature(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the variant list stays

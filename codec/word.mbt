@@ -8,16 +8,16 @@ pub const WORD_BYTES = 32
 /// How many hex digits one word takes. `abi` works in hex digits throughout —
 /// `Hex` is a hex string, so staying in that alphabet keeps encoding and
 /// decoding to slicing rather than byte arithmetic.
-pub const WORD_DIGITS : Int = WORD_BYTES * 2
+pub const WORD_DIGITS : Int32 = WORD_BYTES * 2
 
 ///|
 /// How many bits one word holds — the width every value on the wire ends up at.
-pub const WORD_BITS : Int = WORD_BYTES * 8
+pub const WORD_BITS : Int32 = WORD_BYTES * 8
 
 ///|
 /// `2^bits`, the modulus a `uintN` lives in — and, one bit down, the bound its
 /// signed counterpart is symmetric around.
-fn two_pow(bits : Int) -> BigInt {
+fn two_pow(bits : Int32) -> BigInt {
   1N << bits
 }
 
@@ -115,7 +115,7 @@ let word_zeros : String = "0".repeat(WORD_DIGITS)
 ///|
 /// `n` zero digits. Negative asks for none: a value that already fills its
 /// word needs no padding.
-fn zeros_on_positive(n : Int) -> String {
+fn zeros_on_positive(n : Int32) -> String {
   if n <= 0 {
     ""
   } else if n <= WORD_DIGITS {

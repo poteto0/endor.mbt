@@ -22,7 +22,7 @@ extern "js" fn read_file(path : String) -> String =
 const ERC20_FIXTURE = "fixtures/abi/erc20.abi"
 
 ///|
-let cached_generated : Ref[@codegen.Generated?] = { val: None }
+let cached_generated : Ref[@codegen.Generated?] = { val: None, }
 
 ///|
 /// `Erc20` generated from the fixture, computed once and shared by every test

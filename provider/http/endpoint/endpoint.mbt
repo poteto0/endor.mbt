@@ -22,14 +22,14 @@ pub struct Endpoint {
   /// The caller's headers with `content-type: application/json` already in
   /// them: they do not change after construction, so neither does this.
   priv headers : Map[String, String]
-  priv timeout : Int
+  priv timeout : Int32
 }
 
 ///|
 /// How long one POST may take, in milliseconds, when the caller names no
 /// deadline of its own. Generous: it is there so a node that stops answering
 /// mid-request fails instead of hanging forever, not to bound a slow one.
-pub const DEFAULT_TIMEOUT_MS : Int = 30_000
+pub const DEFAULT_TIMEOUT_MS : Int32 = 30_000
 
 ///|
 /// An endpoint at `url`. `headers` are sent with every request, on top of the
@@ -41,13 +41,13 @@ pub const DEFAULT_TIMEOUT_MS : Int = 30_000
 fn Endpoint::new(
   url : String,
   headers~ : Map[String, String],
-  timeout~ : Int,
+  timeout~ : Int32,
 ) -> Endpoint {
   let merged = { "content-type": "application/json" }
   for name, value in headers {
     merged[name] = value
   }
-  Endpoint::{ url, display: display_url(url), headers: merged, timeout }
+  Endpoint::{ url, display: display_url(url), headers: merged, timeout, }
 }
 
 ///|
@@ -64,8 +64,8 @@ fn Endpoint::new(
 /// ```
 pub fn at(
   url : String,
-  headers? : Map[String, String] = Map([]),
-  timeout? : Int = DEFAULT_TIMEOUT_MS,
+  headers~ : Map[String, String] = Map([]),
+  timeout~ : Int32 = DEFAULT_TIMEOUT_MS,
 ) -> @http.HttpProvider[Endpoint] raise @provider.ProviderError {
   guard validate_http_url(url) else {
     raise @provider.InvalidConfig("not an HTTP URL: \{display_url(url)}")
@@ -137,7 +137,7 @@ async fn Endpoint::send(
 /// Only the delta-seconds form is read; the HTTP-date form needs a clock and is
 /// not what a rate limiter sends. Anything unreadable is `None`. How long the
 /// SDK will actually sit on a request is the retry loop's to decide.
-fn retry_after_seconds(headers : Map[String, String]) -> Int? {
+fn retry_after_seconds(headers : Map[String, String]) -> Int32? {
   // header names arrive lowercased, on every backend
   guard headers.get("retry-after") is Some(value) else { return None }
   // `base=10` on purpose: the default reads `0x…` as hex, and a header that

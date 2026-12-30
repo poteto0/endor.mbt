@@ -15,13 +15,13 @@ struct View {
 
 ///|
 fn View::new() -> View {
-  { amount: @ui.input_of("0.015"), decimals: @ui.input_of("18") }
+  { amount: @ui.input_of("0.015"), decimals: @ui.input_of("18"), }
 }
 
 ///|
 /// How many decimal places the currency carries. 18 for ether, 6 for USDC, and
 /// whatever `Erc20::decimals` answered for anything else.
-fn View::places(self : View) -> Int? {
+fn View::places(self : View) -> Int32? {
   let typed = self.decimals.get().trim()
   guard typed != "" else { return None }
   for c in typed {

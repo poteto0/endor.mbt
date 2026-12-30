@@ -19,8 +19,8 @@ pub struct MockProvider {
   /// Registered event listeners, per event name. The `Int` is the id
   /// `unsubscribe` removes by, so cancelling one of several listeners on the
   /// same event removes exactly that one.
-  priv listeners : Map[String, Array[(Int, (Json) -> Unit)]]
-  priv mut next_listener_id : Int
+  priv listeners : Map[String, Array[(Int32, (Json) -> Unit)]]
+  priv mut next_listener_id : Int32
 }
 
 ///|

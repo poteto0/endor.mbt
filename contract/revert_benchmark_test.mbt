@@ -4,10 +4,10 @@
 /// real token carries, and a revert is matched against them one at a time.
 fn bench_errors() -> Array[@contract.ErrorDef] {
   [
-    { name: "ERC20InvalidSender", inputs: [Address] },
-    { name: "ERC20InvalidReceiver", inputs: [Address] },
-    { name: "ERC20InvalidApprover", inputs: [Address] },
-    { name: "ERC20InvalidSpender", inputs: [Address] },
+    { name: "ERC20InvalidSender", inputs: [Address], },
+    { name: "ERC20InvalidReceiver", inputs: [Address], },
+    { name: "ERC20InvalidApprover", inputs: [Address], },
+    { name: "ERC20InvalidSpender", inputs: [Address], },
     {
       name: "ERC20InsufficientBalance",
       inputs: [Address, Uint(256), Uint(256)],
@@ -41,7 +41,7 @@ fn bench_reverted_last(
 /// failed sub-calls is read. A revert that does not decode as the custom error
 /// aborts rather than being counted as a fast iteration.
 fn read_reverts(
-  count : Int,
+  count : Int32,
   error : @provider.ProviderError,
   errors : Array[@contract.ErrorDef],
 ) -> Unit {

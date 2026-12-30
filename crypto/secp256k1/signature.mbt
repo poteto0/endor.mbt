@@ -8,7 +8,7 @@
 pub struct Signature {
   priv r : @bigint.BigInt
   priv s : @bigint.BigInt
-  priv recovery_id : Int
+  priv recovery_id : Int32
 }
 
 ///|
@@ -29,7 +29,7 @@ pub struct Signature {
 /// assert_eq(signature.to_bytes().length(), 65)
 /// assert_eq(signature.to_bytes(v_offset=27)[64], b'\x1c')
 /// ```
-pub fn Signature::to_bytes(self : Signature, v_offset? : Int = 0) -> Bytes {
+pub fn Signature::to_bytes(self : Signature, v_offset~ : Int32 = 0) -> Bytes {
   self.r() + self.s() + Bytes::make(1, (self.recovery_id + v_offset).to_byte())
 }
 
@@ -48,13 +48,13 @@ pub fn Signature::s(self : Signature) -> Bytes {
 ///|
 /// Which of the candidate points `r` names is the signer's: `0..=3`. Add the
 /// offset the context wants to get a `v`.
-pub fn Signature::recovery_id(self : Signature) -> Int {
+pub fn Signature::recovery_id(self : Signature) -> Int32 {
   self.recovery_id
 }
 
 ///|
 /// Bytes a signature goes on the wire as: two 32-byte halves and the `v` byte.
-const SIGNATURE_BYTES : Int = COORD_BYTES * 2 + 1
+const SIGNATURE_BYTES : Int32 = COORD_BYTES * 2 + 1
 
 ///|
 /// Read a signature back off the wire: the exact inverse of `to_bytes`. Pass the
@@ -75,7 +75,7 @@ const SIGNATURE_BYTES : Int = COORD_BYTES * 2 + 1
 /// ```
 pub fn Signature::from_bytes(
   bytes : Bytes,
-  v_offset? : Int = 0,
+  v_offset~ : Int32 = 0,
 ) -> Signature raise CurveError {
   guard bytes.length() == SIGNATURE_BYTES else {
     raise InvalidLength("signature must be \{SIGNATURE_BYTES} bytes")
@@ -113,7 +113,7 @@ pub fn Signature::from_bytes(
 pub fn Signature::from_halves(
   r~ : Bytes,
   s~ : Bytes,
-  recovery_id~ : Int,
+  recovery_id~ : Int32,
 ) -> Signature raise CurveError {
   // Both halves live in the same range and are read the same way; only the
   // name in the complaint tells them apart.
@@ -136,5 +136,5 @@ pub fn Signature::from_halves(
   guard recovery_id >= 0 && recovery_id <= 3 else {
     raise InvalidSignature("recovery id out of range")
   }
-  { r, s, recovery_id }
+  { r, s, recovery_id, }
 }

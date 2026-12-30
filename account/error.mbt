@@ -5,6 +5,7 @@
 /// could not be used on this input, and `InvalidAccountType` / `NotSupported`
 /// are about the account itself. `pub(all)`, so an `Account` implemented
 /// outside this package can say the same things.
+#derive(Eq, Debug)
 pub(all) suberror AccountError {
   /// The account cannot do this at all — a hardware wallet asked for a raw
   /// key, a read-only account asked to sign.
@@ -17,7 +18,7 @@ pub(all) suberror AccountError {
   /// The key is fine and the signature still could not be produced — a digest
   /// of the wrong width, a document that does not encode.
   SigningFailed(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the variant list stays

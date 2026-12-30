@@ -124,7 +124,7 @@ fn mul_mod(a : @bigint.BigInt, b : @bigint.BigInt) -> @bigint.BigInt {
 /// Not `a * n % field_order`: the product is under `8p`, and `%` is a full long
 /// division whose quotient is thrown away. This runs about 1800 times per
 /// scalar multiplication.
-fn scale_mod(a : @bigint.BigInt, n : Int) -> @bigint.BigInt {
+fn scale_mod(a : @bigint.BigInt, n : Int32) -> @bigint.BigInt {
   let mut total = 0N
   let mut addend = a
   let mut left = n
@@ -229,14 +229,14 @@ fn scalar_base_mult(k : @bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) {
 /// The point at infinity, the identity of the group. Any `z = 0` is it; this
 /// is the representative everything here builds.
 fn Point::infinity() -> Point {
-  { x: 1N, y: 1N, z: 0N }
+  { x: 1N, y: 1N, z: 0N, }
 }
 
 ///|
 /// The base point G, as a Jacobian point. Affine coordinates are the `z = 1`
 /// case, so this is `(base_x, base_y)` with nothing to divide by.
 fn Point::base() -> Point {
-  { x: base_x, y: base_y, z: 1N }
+  { x: base_x, y: base_y, z: 1N, }
 }
 
 ///|

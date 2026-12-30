@@ -31,7 +31,7 @@ fn raises(
 fn rejects(
   bytes : Bytes,
   expected : @secp256k1.CurveError,
-  strict? : Bool = true,
+  strict~ : Bool = true,
 ) -> Unit raise {
   raises("\{bytes}", expected, () => {
     @secp256k1.PrivateKey::from_bytes(bytes, strict~) |> ignore

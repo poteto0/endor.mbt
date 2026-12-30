@@ -45,7 +45,7 @@ pub fn LocalAccount::new(
   let address = @types.Address::from_public_key(priv_key.public_key()) catch {
     e => raise @account.AccountError::InvalidPrivateKey(e.to_string())
   }
-  LocalAccount::{ priv_key, address }
+  LocalAccount::{ priv_key, address, }
 }
 
 ///|

@@ -28,7 +28,7 @@ fn scalar(ty : @abi.AbiType) -> Scalar? {
     Int(_) => ("BigInt", "Int", "int_answer")
     _ => return None
   }
-  Some({ ty, mbt, ctor, answer })
+  Some({ ty, mbt, ctor, answer, })
 }
 
 ///|
@@ -56,7 +56,7 @@ fn type_literal(ty : @abi.AbiType) -> String {
 ///|
 /// What Solidity called the parameter, in snake case, out of the way of what
 /// the template already binds. One the ABI left unnamed is `arg0`, `arg1`, …
-fn param_name(param : Param, at~ : Int, taken : Set[String]) -> String {
+fn param_name(param : Param, at~ : Int32, taken : Set[String]) -> String {
   let base = snake_case(param.name)
   let base = if is_value_ident(base) { base } else { "arg\{at}" }
   let name = dodge(base, taken)
@@ -376,7 +376,7 @@ fn errors_block(struct_name : String, errors : Array[AbiErrorDecl]) -> String {
 fn call_expr(
   callee : String,
   args : Array[String],
-  indent~ : Int,
+  indent~ : Int32,
   suffix~ : String,
 ) -> String {
   let pad = " ".repeat(indent)
@@ -399,9 +399,9 @@ fn call_expr(
 /// is inferred.
 fn record_expr(
   fields : Array[String],
-  indent~ : Int,
+  indent~ : Int32,
   suffix~ : String,
-  head? : String = "",
+  head~ : String = "",
 ) -> String {
   let pad = " ".repeat(indent)
   let one_line = "\{pad}\{head}{ \{fields.join(", ")} }\{suffix}"

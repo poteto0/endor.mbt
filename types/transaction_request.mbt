@@ -5,6 +5,7 @@
 /// request carrying both — so this is an enum rather than three optional
 /// fields. `Auto` sends no fee field and lets the wallet decide, which since
 /// London means EIP-1559; `Legacy` means "opt out of it", not "the default".
+#derive(Eq, Debug)
 pub(all) enum Fee {
   /// Send no fee field; the wallet decides (EIP-1559 on a London chain).
   Auto
@@ -12,7 +13,7 @@ pub(all) enum Fee {
   Eip1559(max_fee_per_gas~ : Wei, max_priority_fee_per_gas~ : Wei)
   /// Pre-EIP-1559 flat `gasPrice`, for chains that never forked to London.
   Legacy(gas_price~ : Wei)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the three cases stay
@@ -64,6 +65,7 @@ fn Fee::from_fields(fields : Map[String, Json]) -> Fee raise CodecError {
 ///   ),
 /// )
 /// ```
+#derive(Eq, Debug)
 pub struct TransactionRequest {
   priv from : Address
   priv to : Address?
@@ -74,7 +76,7 @@ pub struct TransactionRequest {
   priv fee : Fee
   priv access_list : AccessList
   priv authorization_list : Array[SignedAuthorization]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Describe a transaction sent from `from`. Every other field is optional and
@@ -94,9 +96,9 @@ pub fn TransactionRequest::new(
   data? : Hex,
   gas? : Quantity,
   nonce? : Quantity,
-  fee? : Fee = Auto,
-  access_list? : AccessList = [],
-  authorization_list? : Array[SignedAuthorization] = [],
+  fee~ : Fee = Auto,
+  access_list~ : AccessList = [],
+  authorization_list~ : Array[SignedAuthorization] = [],
 ) -> TransactionRequest {
   TransactionRequest::{
     from,

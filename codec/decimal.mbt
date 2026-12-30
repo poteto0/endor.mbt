@@ -32,7 +32,7 @@ pub fn decimal_parts(s : StringView) -> (StringView, StringView)? {
 pub fn decimal_scale(
   int_digits : StringView,
   frac_digits : StringView,
-  decimals~ : Int,
+  decimals~ : Int32,
 ) -> String? {
   guard frac_digits.length() <= decimals else { return None }
   Some(
@@ -49,7 +49,7 @@ pub fn decimal_scale(
 ///
 /// Trailing zeros in the fraction are folded, and an all-zero fraction takes the
 /// point with it: at 18 decimals `1500000000000000000` is `"1.5"`.
-pub fn decimal_unscale(digits : StringView, decimals~ : Int) -> String {
+pub fn decimal_unscale(digits : StringView, decimals~ : Int32) -> String {
   guard decimals > 0 else { return digits.to_owned() }
   // where the point falls, plus the zeros in front of a fraction narrower than
   // the scale: 1 unit of a 6-decimal token is "0.000001"

@@ -24,7 +24,7 @@ pub fn[P] JsonRpcAccount::new(
   provider : P,
   address : @types.Address,
 ) -> JsonRpcAccount[P] {
-  { provider, address }
+  { provider, address, }
 }
 
 ///|

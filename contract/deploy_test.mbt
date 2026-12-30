@@ -18,8 +18,8 @@ const DEPLOY_HASH : String = "0x000000000000000000000000000000000000000000000000
 /// A receipt of a deployment, as a node answers it: no `to`, and the address
 /// the code was mined to in `contractAddress`.
 fn deploy_receipt(
-  status? : String = "0x1",
-  contract_address? : Json = "0x8617e340b3d01fa5f11f306f4090fd50e238070d".to_json(),
+  status~ : String = "0x1",
+  contract_address~ : Json = "0x8617e340b3d01fa5f11f306f4090fd50e238070d".to_json(),
 ) -> Json {
   {
     "transactionHash": DEPLOY_HASH.to_json(),
@@ -40,7 +40,7 @@ fn deploy_receipt(
 ///|
 /// A provider that accepts a deployment and answers `receipt` for it.
 fn deploying_provider(
-  receipt? : Json = deploy_receipt(),
+  receipt~ : Json = deploy_receipt(),
 ) -> @provider.MockProvider {
   @provider.MockProvider::new()
   .on(method_name="eth_sendTransaction", response=DEPLOY_HASH.to_json())

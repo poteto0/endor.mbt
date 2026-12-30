@@ -44,7 +44,7 @@ pub fn ProviderInfo::from_json(json : Json) -> ProviderInfo? {
   guard icon.has_prefix("data:image/") && is_rdns(rdns) && is_uuid_v4(uuid) else {
     return None
   }
-  Some(ProviderInfo::{ uuid, name, icon, rdns })
+  Some(ProviderInfo::{ uuid, name, icon, rdns, })
 }
 
 ///|
@@ -151,13 +151,13 @@ pub fn BrowserProvider::on_announce(
 /// }
 /// ```
 pub async fn BrowserProvider::discover(
-  timeout_ms? : Int = 300,
+  timeout_ms~ : Int32 = 300,
 ) -> Array[DiscoveredWallet] {
   let found = []
   let seen : Set[String] = Set([])
   let sub = BrowserProvider::on_announce((info, provider) => {
     if seen.add_and_check(info.rdns) {
-      found.push(DiscoveredWallet::{ info: Some(info), provider })
+      found.push(DiscoveredWallet::{ info: Some(info), provider, })
     }
   })
   let injected = BrowserProvider::detect()
@@ -171,7 +171,7 @@ pub async fn BrowserProvider::discover(
   }
   sub.unsubscribe()
   if found.is_empty() && injected is Some(provider) {
-    found.push(DiscoveredWallet::{ info: None, provider })
+    found.push(DiscoveredWallet::{ info: None, provider, })
   }
   found
 }

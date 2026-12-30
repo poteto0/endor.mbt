@@ -12,7 +12,7 @@
 const FIXTURE = "../fixtures/abi/erc20.abi"
 
 ///|
-let fixture_abi_cache : Ref[String?] = { val: None }
+let fixture_abi_cache : Ref[String?] = { val: None, }
 
 ///|
 /// The fixture's bytes, read once and shared by every test below — every test
@@ -285,7 +285,7 @@ test "init leaves a directory that abi can run in" {
   assert_eq(config.abi_in, "./abi")
   assert_eq(config.abi_out, "./outputs")
   // the input directory is there, so this is "nothing to do", not a failure
-  assert_eq(generate_all({ ..config, abi_in: join(dir, config.abi_in) }), 0)
+  assert_eq(generate_all({ ..config, abi_in: join(dir, config.abi_in), }), 0)
 }
 
 ///|

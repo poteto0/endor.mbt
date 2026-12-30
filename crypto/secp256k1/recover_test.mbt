@@ -141,7 +141,7 @@ test "a wrong recovery id never recovers the signer" {
 fn refuses(
   digits : String,
   expected : @secp256k1.CurveError,
-  v_offset? : Int = 0,
+  v_offset~ : Int32 = 0,
 ) -> Unit raise {
   raises(digits, expected, () => {
     @secp256k1.Signature::from_bytes(@codec.bytes_of_digits(digits), v_offset~)

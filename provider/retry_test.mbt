@@ -7,8 +7,8 @@
 async fn drive(
   mock : @provider.MockProvider,
   method_name~ : String,
-  strategy? : @async.RetryMethod = Immediate,
-  max_retry? : Int = 3,
+  strategy~ : @async.RetryMethod = Immediate,
+  max_retry~ : Int32 = 3,
 ) -> @provider.ProviderError? {
   @async.with_task_group(_ => {
     try
@@ -107,7 +107,7 @@ async test "a Retry-After past what the loop will wait ends it" {
 
 ///|
 /// A `429` from a node, with or without a `Retry-After`.
-fn busy(retry_after? : Int) -> @provider.ProviderError {
+fn busy(retry_after? : Int32) -> @provider.ProviderError {
   HttpStatus(
     code=429,
     url="https://node.example",

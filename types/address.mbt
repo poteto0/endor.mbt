@@ -59,7 +59,7 @@ pub fn Address::from_string(s : String) -> Address raise CodecError {
   guard body == cased else {
     raise InvalidChecksum("address fails its EIP-55 checksum: \{s}")
   }
-  { inner: "0x" + lower, eip55: Some("0x" + cased) }
+  { inner: "0x" + lower, eip55: Some("0x" + cased), }
 }
 
 ///|
@@ -68,7 +68,7 @@ pub fn Address::from_string(s : String) -> Address raise CodecError {
 /// to prove. The prefix the type carries is put on here, so nothing else has
 /// to know it is stored prefixed.
 fn Address::of_lower_digits(lower : String) -> Address {
-  { inner: "0x" + lower, eip55: None }
+  { inner: "0x" + lower, eip55: None, }
 }
 
 ///|

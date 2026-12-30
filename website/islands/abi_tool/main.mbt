@@ -14,7 +14,7 @@ struct View {
 
 ///|
 fn View::new() -> View {
-  { signature: @ui.input_of("transfer(address,uint256)") }
+  { signature: @ui.input_of("transfer(address,uint256)"), }
 }
 
 ///|

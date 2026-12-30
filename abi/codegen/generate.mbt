@@ -103,7 +103,7 @@ pub fn generate(
   if !skipped.is_empty() {
     blocks.push(skipped_note(skipped))
   }
-  { code: blocks.join("\n"), members, skipped, deploys }
+  { code: blocks.join("\n"), members, skipped, deploys, }
 }
 
 ///|

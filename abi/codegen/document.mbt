@@ -103,7 +103,7 @@ fn Document::parse(source : String) -> Document raise CodegenError {
   let events = []
   let errors = []
   // a contract that declares no constructor deploys with no arguments
-  let mut ctor : AbiConstructor = { inputs: [], payable: false }
+  let mut ctor : AbiConstructor = { inputs: [], payable: false, }
   let mut declared_ctor = false
   for i, entry in members {
     guard entry is Object(fields) else {
@@ -132,7 +132,7 @@ fn Document::parse(source : String) -> Document raise CodegenError {
       _ => ()
     }
   }
-  { functions, events, errors, ctor, creation_code }
+  { functions, events, errors, ctor, creation_code, }
 }
 
 ///|
@@ -288,7 +288,7 @@ fn unwrap_object(field : Json?) -> Json? {
 /// than any `outputs`.
 fn read_constructor(
   fields : Map[String, Json],
-  at~ : Int,
+  at~ : Int32,
 ) -> AbiConstructor raise CodegenError {
   let payable = match
     read_mutability(fields, of="the constructor at index \{at}") {
@@ -296,7 +296,7 @@ fn read_constructor(
     // pre-0.6 ABIs say `payable: true` instead
     None => fields.get("payable") is Some(True)
   }
-  { inputs: read_params(fields, "inputs", of="the constructor"), payable }
+  { inputs: read_params(fields, "inputs", of="the constructor"), payable, }
 }
 
 ///|
@@ -320,7 +320,7 @@ fn read_mutability(
 /// is treated as writing, which is the safe way to be wrong.
 fn read_function(
   fields : Map[String, Json],
-  at~ : Int,
+  at~ : Int32,
 ) -> AbiFunction raise CodegenError {
   let name = read_name(fields, at~, kind="function")
   let mutability = match read_mutability(fields, of="function `\{name}`") {
@@ -348,7 +348,7 @@ fn read_function(
 /// flags saying which half of the log each is in, and whether it is anonymous.
 fn read_event(
   fields : Map[String, Json],
-  at~ : Int,
+  at~ : Int32,
 ) -> AbiEvent raise CodegenError {
   let name = read_name(fields, at~, kind="event")
   {
@@ -364,10 +364,10 @@ fn read_event(
 /// but an event.
 fn read_error(
   fields : Map[String, Json],
-  at~ : Int,
+  at~ : Int32,
 ) -> AbiErrorDecl raise CodegenError {
   let name = read_name(fields, at~, kind="error")
-  { name, inputs: read_params(fields, "inputs", of="error `\{name}`") }
+  { name, inputs: read_params(fields, "inputs", of="error `\{name}`"), }
 }
 
 ///|
@@ -379,7 +379,7 @@ fn read_error(
 /// written by a compiler. A MoonBit keyword is skipped in `function_block`.
 fn read_name(
   fields : Map[String, Json],
-  at~ : Int,
+  at~ : Int32,
   kind~ : String,
 ) -> String raise CodegenError {
   match fields.get("name") {

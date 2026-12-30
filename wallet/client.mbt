@@ -23,7 +23,7 @@ pub struct WalletClient[P, A] {
 /// }
 /// ```
 pub fn[P, A] WalletClient::new(provider : P, account : A) -> WalletClient[P, A] {
-  { provider, account }
+  { provider, account, }
 }
 
 ///|
@@ -97,12 +97,12 @@ fn[T] _or_raise(result : Result[T, WalletError]) -> T raise WalletError {
 pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::prepare(
   self : WalletClient[P, A],
   to? : @types.Address,
-  value? : @types.Wei = @types.Wei::zero(),
-  data? : @types.Hex = @types.Hex::from_bytes(b""),
+  value~ : @types.Wei = @types.Wei::zero(),
+  data~ : @types.Hex = @types.Hex::from_bytes(b""),
   gas? : @types.Quantity,
   nonce? : @types.Quantity,
   fee? : @types.Fee,
-  authorization_list? : Array[@types.SignedAuthorization] = [],
+  authorization_list~ : Array[@types.SignedAuthorization] = [],
 ) -> @types.UnsignedTransaction raise WalletError {
   let from = self.address()
   guard gas is Some(_) || to is Some(_) else {
@@ -278,8 +278,8 @@ pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::send_tr
 pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::send(
   self : WalletClient[P, A],
   to? : @types.Address,
-  value? : @types.Wei = @types.Wei::zero(),
-  data? : @types.Hex = @types.Hex::from_bytes(b""),
+  value~ : @types.Wei = @types.Wei::zero(),
+  data~ : @types.Hex = @types.Hex::from_bytes(b""),
   gas? : @types.Quantity,
   nonce? : @types.Quantity,
   fee? : @types.Fee,

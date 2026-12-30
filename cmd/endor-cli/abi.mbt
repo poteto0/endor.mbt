@@ -5,7 +5,7 @@
 /// checked-in `endor.yaml`, so an argument that would change the output is
 /// refused rather than ignored. Nothing here raises — one unreadable ABI among
 /// twenty is counted, printed, and answered for in the exit code.
-fn handle_abi(args : Array[String]) -> Int {
+fn handle_abi(args : Array[String]) -> Int32 {
   guard args is [] else {
     return refuse(
       "endor-cli abi: unexpected argument `\{args[0]}`",
@@ -86,7 +86,7 @@ fn banner() -> Unit {
 /// Split out of `handle_abi` so the whole pipeline can be driven from a test
 /// against a scratch directory: what `handle_abi` adds around it is the banner,
 /// the config and the exit code, none of which a test can observe.
-fn generate_all(config : Config) -> Int {
+fn generate_all(config : Config) -> Int32 {
   let inputs = list_inputs(config.abi_in) catch {
     e => {
       println("error: cannot read \{config.abi_in}: \{@debug.to_string(e)}")
@@ -135,7 +135,7 @@ const CONFIG_FILE = "endor.yaml"
 /// `path` is a parameter only so a test can point at a scratch file. The `raise`
 /// is untyped because two unrelated errors reach it — `@fs`'s and
 /// `ConfigError` — and the only caller prints both the same way.
-fn read_config(path? : String = CONFIG_FILE) -> Config raise {
+fn read_config(path~ : String = CONFIG_FILE) -> Config raise {
   parse_config(@fs.read_file_to_string(path))
 }
 
@@ -146,7 +146,7 @@ fn read_config(path? : String = CONFIG_FILE) -> Config raise {
 /// `erc20.abi` gives `Erc20` — so renaming the input is how a caller renames
 /// the generated type, and two ABIs whose names differ only in punctuation are
 /// a collision the caller resolves by naming their files apart.
-fn generate_one(input : String, config : Config) -> Result[Int, String] {
+fn generate_one(input : String, config : Config) -> Result[Int32, String] {
   let from = join(config.abi_in, input)
   let source = @fs.read_file_to_string(from) catch {
     e => return Err("cannot read \{from}: \{@debug.to_string(e)}")

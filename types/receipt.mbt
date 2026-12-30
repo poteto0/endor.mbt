@@ -4,12 +4,13 @@
 ///
 /// A reverted transaction is still mined and still charged for its gas, so a
 /// receipt existing says nothing about the transaction having worked.
+#derive(Eq, Debug)
 pub(all) enum ReceiptStatus {
   /// `0x1` — the transaction executed to completion.
   Success
   /// `0x0` — the transaction reverted; its state changes were rolled back.
   Reverted
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for ReceiptStatus with fn output(self, logger) {
@@ -23,6 +24,7 @@ pub impl Show for ReceiptStatus with fn output(self, logger) {
 ///
 /// `to` is absent exactly when the transaction was a deployment, and
 /// `contract_address` is present exactly then.
+#derive(Eq, Debug)
 pub(all) struct TransactionReceipt {
   transaction_hash : TxHash
   /// The transaction's position in its block.
@@ -46,7 +48,7 @@ pub(all) struct TransactionReceipt {
   status : ReceiptStatus
   /// The events the transaction emitted, in emission order.
   logs : Array[Log]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the field list stays

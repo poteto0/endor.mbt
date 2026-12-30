@@ -35,7 +35,7 @@ pub(open) trait HttpTransport {
 /// ```
 pub struct HttpProvider[T] {
   priv transport : T
-  priv mut next_id : Int
+  priv mut next_id : Int32
   priv retry : @provider.RetryPolicy
   priv batch : Window?
 }
@@ -73,7 +73,7 @@ fn[T] HttpProvider::copied(
   retry~ : @provider.RetryPolicy,
   batch~ : @provider.BatchPolicy?,
 ) -> HttpProvider[T] {
-  { ..self, retry, batch: batch.map(Window::new) }
+  { ..self, retry, batch: batch.map(Window::new), }
 }
 
 ///|
@@ -171,7 +171,7 @@ async fn[T : HttpTransport] HttpProvider::send_once(
 ///|
 /// The request envelope, spelled once: a batched call and a lone one put the
 /// same four members on the wire, and only the brackets around them differ.
-fn envelope(id~ : Int, method_name~ : String, params~ : Json) -> Json {
+fn envelope(id~ : Int32, method_name~ : String, params~ : Json) -> Json {
   Json::object({
     "jsonrpc": Json::string("2.0"),
     "id": Json::number(id.to_double()),
@@ -207,7 +207,7 @@ fn read_answer(
 /// *present and different* one is a mismatch.
 fn check_id(
   fields : Map[String, Json],
-  sent : Int,
+  sent : Int32,
 ) -> Unit raise @provider.ProviderError {
   match fields.get("id") {
     None | Some(Null) => ()

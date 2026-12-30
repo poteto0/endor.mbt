@@ -14,7 +14,7 @@
 fn check_signature(
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> Unit raise CodecError {
   guard y_parity == 0 || y_parity == 1 else {
     raise InvalidValue("y parity must be 0 or 1: \{y_parity}")
@@ -83,7 +83,7 @@ fn signature_word(j : Json, name~ : String) -> Bytes raise CodecError {
 /// the parity bit is carried across as one that is still not a bit, rather
 /// than wrapping into one: what a signature may hold is `check_signature`'s
 /// to say.
-fn parity_bit(v : UInt64) -> Int {
+fn parity_bit(v : UInt64) -> Int32 {
   if v <= 1 {
     v.to_int()
   } else {

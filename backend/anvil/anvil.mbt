@@ -30,7 +30,7 @@ impl @backend.Backend for Anvil with fn install(_, endpoint) {
 /// }
 /// ```
 pub async fn on(body : async (@browser.BrowserProvider) -> Unit) -> Unit {
-  @backend.run(Anvil::{  }, () => {
+  @backend.run(Anvil::{ }, () => {
     let provider = @browser.BrowserProvider::require() catch {
       e => fail("the anvil wallet shim did not install: \{e}")
     }
@@ -212,7 +212,7 @@ pub async fn[P : @provider.Provider] deploy_reverter(
 /// a different last byte.
 ///
 /// The offset it copies from is where this program ends.
-fn copy_program(length~ : Int, ending_in~ : String) -> String {
+fn copy_program(length~ : Int32, ending_in~ : String) -> String {
   let n = push_byte(length)
   let at = push_byte(REVERTER_PROGRAM_BYTES)
   "60\{n}60\{at}60003960\{n}6000\{ending_in}"
@@ -220,7 +220,7 @@ fn copy_program(length~ : Int, ending_in~ : String) -> String {
 
 ///|
 /// One byte as the two hex digits a `PUSH1` carries.
-fn push_byte(value : Int) -> String {
+fn push_byte(value : Int32) -> String {
   @codec.digits_of_bytes(Bytes::makei(1, _ => value.to_byte()))
 }
 

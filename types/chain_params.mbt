@@ -13,11 +13,12 @@
 ///   )
 /// }
 /// ```
+#derive(Eq, Debug)
 pub struct NativeCurrency {
   priv name : String
   priv symbol : String
-  priv decimals : Int
-} derive(Eq, Debug)
+  priv decimals : Int32
+}
 
 ///|
 /// Describe a chain's native currency. `decimals` is 18 for every EVM chain in
@@ -25,9 +26,9 @@ pub struct NativeCurrency {
 pub fn NativeCurrency::new(
   name~ : String,
   symbol~ : String,
-  decimals? : Int = 18,
+  decimals~ : Int32 = 18,
 ) -> NativeCurrency {
-  NativeCurrency::{ name, symbol, decimals }
+  NativeCurrency::{ name, symbol, decimals, }
 }
 
 ///|
@@ -56,13 +57,14 @@ pub fn NativeCurrency::to_json(self : NativeCurrency) -> Json {
 ///   inspect(params.chain_id(), content="ChainId(137)")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub struct ChainParams {
   priv chain_id : ChainId
   priv chain_name : String
   priv rpc_urls : Array[String]
   priv native_currency : NativeCurrency
   priv block_explorer_urls : Array[String]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Describe a chain. `block_explorer_urls` is optional — an empty list leaves
@@ -72,7 +74,7 @@ pub fn ChainParams::new(
   chain_name~ : String,
   rpc_urls~ : Array[String],
   native_currency~ : NativeCurrency,
-  block_explorer_urls? : Array[String] = [],
+  block_explorer_urls~ : Array[String] = [],
 ) -> ChainParams {
   ChainParams::{
     chain_id,

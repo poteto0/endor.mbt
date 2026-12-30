@@ -16,7 +16,7 @@ fn bench_mail_types() -> Map[String, Array[@eip712.TypedDataField]] raise @types
 }
 
 ///|
-fn bench_mail_message(recipients : Int) -> Json {
+fn bench_mail_message(recipients : Int32) -> Json {
   let to : Array[Json] = Array::makei(recipients, _ => {
     "name": "Bob",
     "wallet": "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB",
@@ -35,7 +35,7 @@ fn bench_mail_message(recipients : Int) -> Json {
 ///|
 /// The document is assembled outside the timed closure: `TypedData::new`
 /// validates the message against its types, and only `digest` is measured.
-fn bench_mail(recipients : Int) -> @eip712.TypedData raise @types.CodecError {
+fn bench_mail(recipients : Int32) -> @eip712.TypedData raise @types.CodecError {
   @eip712.TypedData::new(
     mail_domain(),
     primary_type="Mail",

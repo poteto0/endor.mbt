@@ -28,7 +28,7 @@ pub fn decode(
 fn _decode_block(
   types : Array[AbiType],
   data : StringView,
-  base : Int,
+  base : Int32,
 ) -> Array[AbiValue] raise AbiError {
   let out = []
   let mut at = base
@@ -49,7 +49,7 @@ fn _decode_block(
 fn _decode_value(
   t : AbiType,
   data : StringView,
-  at : Int,
+  at : Int32,
 ) -> AbiValue raise AbiError {
   match t {
     Uint(bits) => {
@@ -121,7 +121,7 @@ fn _decode_value(
 ///|
 /// The 32-byte word at `at`, or `InvalidData` when the data stops short of it.
 /// A view, so a word is never copied out of the data it was read from.
-fn _read_word(data : StringView, at : Int) -> StringView raise AbiError {
+fn _read_word(data : StringView, at : Int32) -> StringView raise AbiError {
   guard at >= 0 && at + WORD_DIGITS <= data.length() else {
     raise InvalidData(
       "expected a word at byte \{at / 2}, but the data is \{data.length() / 2} bytes",
@@ -132,7 +132,7 @@ fn _read_word(data : StringView, at : Int) -> StringView raise AbiError {
 
 ///|
 /// The word at `at` read as an unsigned 256-bit number.
-fn _read_word_as_uint(data : StringView, at : Int) -> BigInt raise AbiError {
+fn _read_word_as_uint(data : StringView, at : Int32) -> BigInt raise AbiError {
   let word = _read_word(data, at)
   @string.parse_bigint(word, base=16) catch {
     _ => raise InvalidData("not a 256-bit number: \{word}")
@@ -147,9 +147,9 @@ fn _read_word_as_uint(data : StringView, at : Int) -> BigInt raise AbiError {
 /// rather than truncated into a plausible-looking small number.
 fn _read_index(
   data : StringView,
-  at : Int,
+  at : Int32,
   what~ : String,
-) -> Int raise AbiError {
+) -> Int32 raise AbiError {
   let word = _read_word(data, at)
   // only the last 6 digits can address data this side of 16 MB, so anything
   // above them is out of range and keeps `value` in `Int`
@@ -170,7 +170,7 @@ fn _read_index(
 
 ///|
 /// A dynamic byte string: a length word, then that many bytes.
-fn _read_byte_string(data : StringView, at : Int) -> Bytes raise AbiError {
+fn _read_byte_string(data : StringView, at : Int32) -> Bytes raise AbiError {
   let length = _read_index(data, at, what="byte length")
   let from = at + WORD_DIGITS
   guard from + length * 2 <= data.length() else {

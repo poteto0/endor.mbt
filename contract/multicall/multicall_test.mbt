@@ -59,7 +59,7 @@ fn revert_data(
 ///|
 /// `error InsufficientBalance(uint256 have, uint256 want)`.
 fn insufficient_balance() -> @contract.ErrorDef {
-  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)] }
+  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)], }
 }
 
 ///|

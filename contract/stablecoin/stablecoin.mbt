@@ -19,14 +19,15 @@
 ///   )
 /// }
 /// ```
+#derive(Eq, @debug.Debug)
 pub struct Stablecoin {
   priv erc20 : @erc20.Erc20
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Point at a deployed stablecoin.
 pub fn Stablecoin::new(address : @types.Address) -> Stablecoin {
-  Stablecoin::{ erc20: @erc20.Erc20::new(address) }
+  Stablecoin::{ erc20: @erc20.Erc20::new(address), }
 }
 
 ///|
@@ -75,7 +76,7 @@ pub async fn[P : @provider.Provider] Stablecoin::symbol(
 pub async fn[P : @provider.Provider] Stablecoin::decimals(
   self : Stablecoin,
   provider : P,
-) -> Int raise @contract.ContractError {
+) -> Int32 raise @contract.ContractError {
   self.erc20.decimals(provider)
 }
 
@@ -521,8 +522,8 @@ let authorization_canceled : @abi.Event = authorization_event(
 /// the name differs. The `abort` is unreachable: two elementary types.
 fn authorization_event(name : String) -> @abi.Event {
   @abi.Event::new(name~, params=[
-    { ty: Address, indexed: true },
-    { ty: FixedBytes(32), indexed: true },
+    { ty: Address, indexed: true, },
+    { ty: FixedBytes(32), indexed: true, },
   ]) catch {
     e => abort("\{name}(address,bytes32) is not an event: \{e}")
   }
@@ -597,7 +598,7 @@ priv struct SignatureTail {
 /// validated here because there is nothing to validate against: only the signer
 /// knows what shape its own `isValidSignature` takes.
 fn bytes_tail(signature : @types.Hex) -> SignatureTail {
-  { inputs: [Bytes], args: [Bytes(signature.to_bytes())] }
+  { inputs: [Bytes], args: [Bytes(signature.to_bytes())], }
 }
 
 ///|
@@ -636,7 +637,7 @@ fn vrs_tail(
 ///|
 /// What `ecrecover` wants added to a recovery id: `27` or `28`, the spelling
 /// EIP-155 left the signatures a wallet answers with.
-const V_OFFSET : Int = 27
+const V_OFFSET : Int32 = 27
 
 ///|
 /// A domain that does not add up. `ContractError` has no word of its own for
