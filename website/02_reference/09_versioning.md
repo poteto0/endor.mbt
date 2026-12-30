@@ -6,7 +6,7 @@ description: What counts as a breaking change, how much 0.x may break, and what 
 # Versioning policy
 
 `poteto0/endor` follows [Semantic Versioning](https://semver.org/). It is
-currently `0.8.0`, and pre-1.0 the rule is short:
+currently `0.9.0`, and pre-1.0 the rule is short:
 
 > **Until 1.0, breaking changes are accepted whenever they make the API right,
 > and they land on a minor bump.**
