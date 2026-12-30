@@ -83,6 +83,14 @@ policy in full — what counts as a break, and what does not — is
   `@wallet.JsonRpcAccount` raises `NotSupported`, there being no wallet call
   that signs an authorization.
 
+- **JSON-RPC batching, for a provider that asks for it.**
+  `@endpoint.at(url).with_batch(@provider.BatchPolicy::default())` folds the
+  reads that leave within one window into a single POST, matched back by id.
+  Off unless called. Send-once methods never enter a window.
+  `@provider.request_many` sends a list of calls concurrently.
+  [Reads over HTTP](https://endor.poteto-mahiro.com/cookbook/http-rpc/) has the
+  trade-off.
+
 ### Changed
 
 - **Breaking:** the SDK now needs MoonBit 1.0 (built and tested on
@@ -155,6 +163,21 @@ policy in full — what counts as a break, and what does not — is
   a 7702 authorization list, and sending one without it would send a different
   transaction. A caller that only builds EIP-1559 transactions unwraps and
   nothing else.
+
+### Security
+
+- **A node URL no longer reaches an error message whole.** Hosted endpoints
+  carry the API key in the path or the query; `Transport`, `Timeout`,
+  `HttpStatus` and `InvalidConfig` now name the URL with that part replaced by
+  `***` and any userinfo dropped, a URL ending in `/` included. A response body
+  is quoted only as far as its first 256 characters.
+- **EIP-712 type and field names have to be Solidity identifiers.** A name
+  carrying `(`, `,` or `)` could make two different documents hash to the same
+  digest. `TypedDataField::new`, `TypedData::new` and `TypedData::from_json`
+  raise on one.
+- **An EIP-6963 announcement is checked before it is believed.**
+  `ProviderInfo::from_json` answers `None` unless `icon` is a `data:image/` URI,
+  `rdns` is domain-shaped and `uuid` is a UUIDv4.
 
 ## [0.8.0] - 2026-08-22
 
