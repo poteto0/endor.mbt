@@ -13,11 +13,12 @@
 ///   )
 /// }
 /// ```
-pub struct NativeCurrency {
-  priv name : String
-  priv symbol : String
-  priv decimals : Int
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct NativeCurrency {
+  name : String
+  symbol : String
+  decimals : Int32
+}
 
 ///|
 /// Describe a chain's native currency. `decimals` is 18 for every EVM chain in
@@ -25,18 +26,18 @@ pub struct NativeCurrency {
 pub fn NativeCurrency::new(
   name~ : String,
   symbol~ : String,
-  decimals? : Int = 18,
+  decimals~ : Int32 = 18,
 ) -> NativeCurrency {
-  NativeCurrency::{ name, symbol, decimals }
+  NativeCurrency::{ name, symbol, decimals, }
 }
 
 ///|
 /// Encode as the JSON object `wallet_addEthereumChain` expects.
 pub fn NativeCurrency::to_json(self : NativeCurrency) -> Json {
   {
-    "name": self.name.to_json(),
-    "symbol": self.symbol.to_json(),
-    "decimals": self.decimals.to_json(),
+    "name": Json(self.name),
+    "symbol": Json(self.symbol),
+    "decimals": Json(self.decimals),
   }
 }
 
@@ -56,13 +57,14 @@ pub fn NativeCurrency::to_json(self : NativeCurrency) -> Json {
 ///   inspect(params.chain_id(), content="ChainId(137)")
 /// }
 /// ```
-pub struct ChainParams {
-  priv chain_id : ChainId
-  priv chain_name : String
-  priv rpc_urls : Array[String]
-  priv native_currency : NativeCurrency
-  priv block_explorer_urls : Array[String]
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct ChainParams {
+  chain_id : ChainId
+  chain_name : String
+  rpc_urls : Array[String]
+  native_currency : NativeCurrency
+  block_explorer_urls : Array[String]
+}
 
 ///|
 /// Describe a chain. `block_explorer_urls` is optional — an empty list leaves
@@ -72,7 +74,7 @@ pub fn ChainParams::new(
   chain_name~ : String,
   rpc_urls~ : Array[String],
   native_currency~ : NativeCurrency,
-  block_explorer_urls? : Array[String] = [],
+  block_explorer_urls~ : Array[String] = [],
 ) -> ChainParams {
   ChainParams::{
     chain_id,
@@ -95,12 +97,12 @@ pub fn ChainParams::chain_id(self : ChainParams) -> ChainId {
 pub fn ChainParams::to_json(self : ChainParams) -> Json {
   let fields = {
     "chainId": self.chain_id.to_json(),
-    "chainName": self.chain_name.to_json(),
-    "rpcUrls": self.rpc_urls.to_json(),
+    "chainName": Json(self.chain_name),
+    "rpcUrls": Json(self.rpc_urls),
     "nativeCurrency": self.native_currency.to_json(),
   }
   if !self.block_explorer_urls.is_empty() {
-    fields["blockExplorerUrls"] = self.block_explorer_urls.to_json()
+    fields["blockExplorerUrls"] = Json(self.block_explorer_urls)
   }
   Json::object(fields)
 }

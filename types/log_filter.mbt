@@ -19,12 +19,13 @@
 ///   )
 /// }
 /// ```
-pub struct Topic {
+#derive(Eq, Debug)
+struct Topic {
   /// The values this position may take, at least one. A single alternative is
   /// sent as the bare hex string a node also accepts, so `exactly` and a
   /// one-element `any_of` produce the same request — they mean the same thing.
-  priv alternatives : Array[Hex]
-} derive(Eq, Debug)
+  alternatives : Array[Hex]
+}
 
 ///|
 /// Match this position against exactly `topic`.
@@ -49,7 +50,7 @@ pub fn Topic::any_of(topics : Array[Hex]) -> Topic raise CodecError {
       )
     }
   }
-  Topic::{ alternatives: topics }
+  Topic::{ alternatives: topics, }
 }
 
 ///|
@@ -77,10 +78,11 @@ fn[T] one_or_many(items : Array[T], to_json : (T) -> Json) -> Json {
 /// The two are exclusive in the RPC — a filter carrying `blockHash` may carry
 /// neither `fromBlock` nor `toBlock` — so they are one field here and the
 /// invalid combination cannot be spelled.
+#derive(Eq, Debug)
 priv enum Scope {
   Range(from~ : BlockTag?, to~ : BlockTag?)
   AtBlock(BlockHash)
-} derive(Eq, Debug)
+}
 
 ///|
 /// What logs to search for: the criteria `eth_getLogs` takes.
@@ -110,13 +112,14 @@ priv enum Scope {
 ///   )
 /// }
 /// ```
-pub struct LogFilter {
-  priv scope : Scope
-  priv address : Array[Address]
+#derive(Eq, Debug)
+struct LogFilter {
+  scope : Scope
+  address : Array[Address]
   /// One entry per topic position, in order. `None` leaves that position
   /// unconstrained while keeping the ones after it at their own index.
-  priv topics : Array[Topic?]
-} derive(Eq, Debug)
+  topics : Array[Topic?]
+}
 
 ///|
 /// Search a range of blocks. An absent bound is left out of the request, which
@@ -126,10 +129,10 @@ pub struct LogFilter {
 pub fn LogFilter::range(
   from_block? : BlockTag,
   to_block? : BlockTag,
-  address? : Array[Address] = [],
-  topics? : Array[Topic?] = [],
+  address~ : Array[Address] = [],
+  topics~ : Array[Topic?] = [],
 ) -> LogFilter {
-  LogFilter::{ scope: Range(from=from_block, to=to_block), address, topics }
+  LogFilter::{ scope: Range(from=from_block, to=to_block), address, topics, }
 }
 
 ///|
@@ -138,10 +141,10 @@ pub fn LogFilter::range(
 /// no longer has a height.
 pub fn LogFilter::at_block(
   hash : BlockHash,
-  address? : Array[Address] = [],
-  topics? : Array[Topic?] = [],
+  address~ : Array[Address] = [],
+  topics~ : Array[Topic?] = [],
 ) -> LogFilter {
-  LogFilter::{ scope: AtBlock(hash), address, topics }
+  LogFilter::{ scope: AtBlock(hash), address, topics, }
 }
 
 ///|

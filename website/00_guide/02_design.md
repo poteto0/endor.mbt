@@ -48,7 +48,7 @@ changes](/cookbook/events/) is the whole pattern.
 
 ## Requests are opaque, answers are open
 
-A type you *build* is a `pub struct` with private fields and a constructor that
+A type you *build* keeps its fields private and has a constructor that
 validates, so an invalid value cannot be spelled:
 
 ```moonbit

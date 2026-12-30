@@ -5,7 +5,7 @@
 fn a_block_with_base_fee(base_fee : String?) -> Json {
   guard a_block() is Object(fields) else { abort("a_block is an object") }
   match base_fee {
-    Some(fee) => fields["baseFeePerGas"] = fee.to_json()
+    Some(fee) => fields["baseFeePerGas"] = Json(fee)
     None => fields.remove("baseFeePerGas") |> ignore
   }
   Json::object(fields)
@@ -32,7 +32,7 @@ async test "the suggested tip comes back as the wei it is" {
   @async.with_task_group(_ => {
     let provider = @provider.MockProvider::new().on(
       method_name="eth_maxPriorityFeePerGas",
-      response="0x3b9aca00".to_json(),
+      response=Json("0x3b9aca00"),
     )
     let tip = @provider.max_priority_fee_per_gas(provider) catch {
       e => fail("unexpected error \{e}")
@@ -89,10 +89,10 @@ async test "a fee history is asked for as count, block and percentiles" {
     let provider = @provider.MockProvider::new().on(
       method_name="eth_feeHistory",
       response={
-        "oldestBlock": "0x10".to_json(),
-        "baseFeePerGas": Json::array(["0x7".to_json(), "0x8".to_json()]),
+        "oldestBlock": Json("0x10"),
+        "baseFeePerGas": Json::array([Json("0x7"), Json("0x8")]),
         "gasUsedRatio": Json::array([Json::number(0.5)]),
-        "reward": Json::array([Json::array(["0x1".to_json()])]),
+        "reward": Json::array([Json::array([Json("0x1")])]),
       },
     )
     let history = @provider.fee_history(
@@ -162,7 +162,7 @@ async test "an estimate on a 1559 chain is the base fee doubled plus the tip" {
         method_name="eth_getBlockByNumber",
         response=a_block_with_base_fee(Some("0x64")),
       )
-      .on(method_name="eth_maxPriorityFeePerGas", response="0xa".to_json())
+      .on(method_name="eth_maxPriorityFeePerGas", response=Json("0xa"))
     let (cap, tip) = a_1559_estimate(provider)
     inspect(cap, content="0xd2")
     inspect(tip, content="0xa")
@@ -183,7 +183,7 @@ async test "an estimate without the tip method takes the tip out of the price" {
         method_name="eth_maxPriorityFeePerGas",
         error=Rpc(code=-32601, message="method not found"),
       )
-      .on(method_name="eth_gasPrice", response="0x6e".to_json())
+      .on(method_name="eth_gasPrice", response=Json("0x6e"))
     let (cap, tip) = a_1559_estimate(provider)
     // 0x6e - 0x64 = 0xa, and the cap is 2 * 0x64 + 0xa
     inspect(tip, content="0xa")
@@ -203,7 +203,7 @@ async test "a price below the base fee floors the tip at zero" {
         response=a_block_with_base_fee(Some("0x64")),
       )
       .on_error(method_name="eth_maxPriorityFeePerGas", error=UnsupportedMethod)
-      .on(method_name="eth_gasPrice", response="0xa".to_json())
+      .on(method_name="eth_gasPrice", response=Json("0xa"))
     let (cap, tip) = a_1559_estimate(provider)
     inspect(tip, content="0x0")
     inspect(cap, content="0xc8")
@@ -222,7 +222,7 @@ async test "a chain with no live base fee is priced as legacy" {
           method_name="eth_getBlockByNumber",
           response=a_block_with_base_fee(base_fee),
         )
-        .on(method_name="eth_gasPrice", response="0x4a817c800".to_json())
+        .on(method_name="eth_gasPrice", response=Json("0x4a817c800"))
       let fee = @provider.estimate_fees(provider) catch {
         e => fail("unexpected error \{e}")
       }

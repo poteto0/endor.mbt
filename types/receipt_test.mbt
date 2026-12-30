@@ -4,17 +4,17 @@
 /// each of them is about is the field it changed.
 fn a_receipt_json() -> Map[String, Json] {
   {
-    "transactionHash": A_HASH.to_json(),
-    "transactionIndex": "0x1".to_json(),
-    "blockHash": A_BLOCK_HASH.to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
+    "transactionHash": Json(A_HASH),
+    "transactionIndex": Json("0x1"),
+    "blockHash": Json(A_BLOCK_HASH),
+    "blockNumber": Json("0x1b4"),
+    "from": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "to": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
     "contractAddress": Json::null(),
-    "cumulativeGasUsed": "0x5208".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "effectiveGasPrice": "0x3b9aca00".to_json(),
-    "status": "0x1".to_json(),
+    "cumulativeGasUsed": Json("0x5208"),
+    "gasUsed": Json("0x5208"),
+    "effectiveGasPrice": Json("0x3b9aca00"),
+    "status": Json("0x1"),
     "logs": Json::array([Json::object(a_log_json())]),
   }
 }
@@ -22,14 +22,14 @@ fn a_receipt_json() -> Map[String, Json] {
 ///|
 fn a_log_json() -> Map[String, Json] {
   {
-    "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
-    "topics": Json::array([A_HASH.to_json()]),
-    "data": "0x2a".to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "blockHash": A_BLOCK_HASH.to_json(),
-    "transactionHash": A_HASH.to_json(),
-    "transactionIndex": "0x1".to_json(),
-    "logIndex": "0x0".to_json(),
+    "address": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
+    "topics": Json::array([Json(A_HASH)]),
+    "data": Json("0x2a"),
+    "blockNumber": Json("0x1b4"),
+    "blockHash": Json(A_BLOCK_HASH),
+    "transactionHash": Json(A_HASH),
+    "transactionIndex": Json("0x1"),
+    "logIndex": Json("0x0"),
   }
 }
 
@@ -75,7 +75,7 @@ test "receipt decodes every field a node reports" {
 test "a deployment receipt has no `to` and a contract address instead" {
   let receipt = receipt_with({
     "to": Json::null(),
-    "contractAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
+    "contractAddress": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
   })
   assert_true(receipt.to is None)
   guard receipt.contract_address is Some(deployed) else {
@@ -88,11 +88,8 @@ test "a deployment receipt has no `to` and a contract address instead" {
 /// A reverted transaction is mined and has a receipt, so decoding it must
 /// succeed — the status is what says it failed.
 test "receipt status decodes both outcomes and rejects anything else" {
-  inspect(
-    receipt_with({ "status": "0x0".to_json() }).status,
-    content="Reverted",
-  )
-  try receipt_with({ "status": "0x2".to_json() }) catch {
+  inspect(receipt_with({ "status": Json("0x0") }).status, content="Reverted")
+  try receipt_with({ "status": Json("0x2") }) catch {
     @types.CodecError::InvalidJson(msg) =>
       assert_true(msg.has_prefix("unknown receipt status"))
     e => fail("expected InvalidJson, but not \{e}")
@@ -150,14 +147,14 @@ test "log decodes its topics and defaults to not-removed" {
 ///|
 test "a log from a reorged-out block reports itself as removed" {
   let log = a_log_json()
-  log["removed"] = true.to_json()
+  log["removed"] = Json(true)
   let receipt = receipt_with({ "logs": Json::array([Json::object(log)]) })
   inspect(receipt.logs[0].removed, content="true")
 }
 
 ///|
 test "logs must be an array of log objects" {
-  try receipt_with({ "logs": "0x0".to_json() }) catch {
+  try receipt_with({ "logs": Json("0x0") }) catch {
     @types.CodecError::InvalidJson(msg) =>
       inspect(msg, content="expected logs array")
     e => fail("expected InvalidJson, but not \{e}")

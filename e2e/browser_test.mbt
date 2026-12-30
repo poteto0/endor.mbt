@@ -227,7 +227,7 @@ async test "switch_or_add_chain adds the chain the wallet does not know" {
 /// run concurrently, so a test that asserts on a balance needs an address no
 /// other test sends to. Not a dev account either: it never sends, so it never
 /// pays gas.
-fn recipient(id : Int) -> @types.Address {
+fn recipient(id : Int32) -> @types.Address {
   @types.Address::from_string("0x00000000000000000000000000000000e2e0000\{id}") catch {
     e => abort("bad recipient: \{e}")
   }

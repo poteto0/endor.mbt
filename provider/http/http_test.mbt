@@ -12,12 +12,12 @@ struct FakeTransport {
 
 ///|
 fn FakeTransport::new(responses : Array[String]) -> FakeTransport {
-  FakeTransport::{ responses, sent: [], failure: None }
+  FakeTransport::{ responses, sent: [], failure: None, }
 }
 
 ///|
 fn FakeTransport::failing(error : @provider.ProviderError) -> FakeTransport {
-  FakeTransport::{ responses: [], sent: [], failure: Some(error) }
+  FakeTransport::{ responses: [], sent: [], failure: Some(error), }
 }
 
 ///|
@@ -64,7 +64,7 @@ async fn on_answers(
 async fn refusal(
   provider : @http.HttpProvider[FakeTransport],
   method_name~ : String,
-  params? : Json = Json::array([]),
+  params~ : Json = Json::array([]),
 ) -> @provider.ProviderError raise Failure {
   try provider.request(method_name~, params~) catch {
     e => e
@@ -82,7 +82,7 @@ async test "a call is framed as JSON-RPC 2.0, and params ride along verbatim" {
     provider => {
       let balance = provider.request(
         method_name="eth_getBalance",
-        params=Json::array(["0xabc".to_json(), "latest".to_json()]),
+        params=Json::array([Json("0xabc"), Json("latest")]),
       )
       debug_inspect(balance, content="String(\"0x0\")")
       let _ = provider.request(
@@ -152,7 +152,7 @@ async test "a null result is an answer, not a failure" {
   let _ = on_answers(["{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":null}"], provider => {
     let result = provider.request(
       method_name="eth_getTransactionReceipt",
-      params=Json::array(["0xdead".to_json()]),
+      params=Json::array([Json("0xdead")]),
     )
     assert_eq(result, Json::null())
   })
@@ -219,7 +219,7 @@ async test "the policy a provider was given is the one it retries on" {
 
 ///|
 /// How many times a provider on `policy` posts before it gives up.
-async fn attempts_under(policy : @provider.RetryPolicy) -> Int {
+async fn attempts_under(policy : @provider.RetryPolicy) -> Int32 {
   let transport = FakeTransport::failing(@provider.Transport("refused"))
   let provider = @http.HttpProvider::new(transport).with_retry(policy)
   @async.with_task_group(_ => {

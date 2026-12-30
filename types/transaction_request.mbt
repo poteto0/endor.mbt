@@ -5,6 +5,7 @@
 /// request carrying both — so this is an enum rather than three optional
 /// fields. `Auto` sends no fee field and lets the wallet decide, which since
 /// London means EIP-1559; `Legacy` means "opt out of it", not "the default".
+#derive(Eq, Debug)
 pub(all) enum Fee {
   /// Send no fee field; the wallet decides (EIP-1559 on a London chain).
   Auto
@@ -12,7 +13,7 @@ pub(all) enum Fee {
   Eip1559(max_fee_per_gas~ : Wei, max_priority_fee_per_gas~ : Wei)
   /// Pre-EIP-1559 flat `gasPrice`, for chains that never forked to London.
   Legacy(gas_price~ : Wei)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the three cases stay
@@ -21,6 +22,9 @@ pub(all) enum Fee {
 pub impl Show for Fee with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Fee with Show::{to_string}
 
 ///|
 /// Read a fee back off the wire, out of the fields of a transaction a node
@@ -64,17 +68,18 @@ fn Fee::from_fields(fields : Map[String, Json]) -> Fee raise CodecError {
 ///   ),
 /// )
 /// ```
-pub struct TransactionRequest {
-  priv from : Address
-  priv to : Address?
-  priv value : Wei?
-  priv data : Hex?
-  priv gas : Quantity?
-  priv nonce : Quantity?
-  priv fee : Fee
-  priv access_list : AccessList
-  priv authorization_list : Array[SignedAuthorization]
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct TransactionRequest {
+  from : Address
+  to : Address?
+  value : Wei?
+  data : Hex?
+  gas : Quantity?
+  nonce : Quantity?
+  fee : Fee
+  access_list : AccessList
+  authorization_list : Array[SignedAuthorization]
+}
 
 ///|
 /// Describe a transaction sent from `from`. Every other field is optional and
@@ -94,9 +99,9 @@ pub fn TransactionRequest::new(
   data? : Hex,
   gas? : Quantity,
   nonce? : Quantity,
-  fee? : Fee = Auto,
-  access_list? : AccessList = [],
-  authorization_list? : Array[SignedAuthorization] = [],
+  fee~ : Fee = Auto,
+  access_list~ : AccessList = [],
+  authorization_list~ : Array[SignedAuthorization] = [],
 ) -> TransactionRequest {
   TransactionRequest::{
     from,

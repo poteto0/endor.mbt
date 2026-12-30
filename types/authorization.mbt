@@ -5,11 +5,12 @@
 /// Signed on its own, under a magic byte of its own, and only then carried by a
 /// transaction — so the account that delegates and the account that pays for
 /// the transaction need not be the same one.
-pub struct Authorization {
-  priv chain_id : ChainId
-  priv address : Address
-  priv nonce : Quantity
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct Authorization {
+  chain_id : ChainId
+  address : Address
+  nonce : Quantity
+}
 
 ///|
 /// Render through the derived `Debug` representation, as the rest of `types`
@@ -17,6 +18,9 @@ pub struct Authorization {
 pub impl Show for Authorization with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Authorization with Show::{to_string}
 
 ///|
 /// Authorize `address` on one chain.
@@ -46,7 +50,7 @@ pub fn Authorization::new(
       "chain id 0 authorizes every chain: say Authorization::any_chain",
     )
   }
-  Authorization::{ chain_id, address, nonce }
+  Authorization::{ chain_id, address, nonce, }
 }
 
 ///|
@@ -60,7 +64,7 @@ pub fn Authorization::any_chain(
   address~ : Address,
   nonce~ : Quantity,
 ) -> Authorization {
-  Authorization::{ chain_id: ChainId::new(0), address, nonce }
+  Authorization::{ chain_id: ChainId::new(0), address, nonce, }
 }
 
 ///|
@@ -85,17 +89,21 @@ fn Authorization::fields(self : Authorization) -> Array[@rlp.Item] {
 ///|
 /// An authorization with the authority's signature on it — the form a
 /// transaction carries.
-pub struct SignedAuthorization {
-  priv authorization : Authorization
-  priv y_parity : Int
-  priv r : Bytes
-  priv s : Bytes
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct SignedAuthorization {
+  authorization : Authorization
+  y_parity : Int32
+  r : Bytes
+  s : Bytes
+}
 
 ///|
 pub impl Show for SignedAuthorization with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend SignedAuthorization with Show::{to_string}
 
 ///|
 /// Attach a signature over `signing_digest`, on `check_signature`'s terms —
@@ -125,10 +133,10 @@ pub fn Authorization::signed(
   self : Authorization,
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> SignedAuthorization raise CodecError {
   check_signature(r~, s~, y_parity~)
-  SignedAuthorization::{ authorization: self, y_parity, r, s }
+  SignedAuthorization::{ authorization: self, y_parity, r, s, }
 }
 
 ///|

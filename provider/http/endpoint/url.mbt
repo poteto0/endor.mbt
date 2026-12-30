@@ -38,5 +38,5 @@ fn split_url(url : String) -> UrlParts {
     Some((_, host)) => host
     None => authority
   }
-  UrlParts::{ scheme, authority: authority.to_owned(), path, query }
+  UrlParts::{ scheme, authority: authority.to_owned(), path, query, }
 }

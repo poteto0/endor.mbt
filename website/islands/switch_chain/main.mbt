@@ -10,7 +10,7 @@ using @element {div, type DomNode}
 ///|
 /// A chain a button moves the wallet to, described well enough (EIP-3085) that
 /// a wallet which has never seen it can add it.
-struct Chain {
+priv struct Chain {
   label : String
   params : @endor.ChainParams
 }
@@ -56,7 +56,7 @@ fn chains() -> Array[Chain] {
 }
 
 ///|
-struct View {
+priv struct View {
   status : @signals.Signal[String]
   chain : @signals.Signal[String]
   balance : @signals.Signal[String]
@@ -154,6 +154,7 @@ fn View::render(self : View) -> DomNode {
 }
 
 ///|
+#export_name("hydrate")
 pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
   @element.render_to(
     el,
@@ -161,12 +162,4 @@ pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
       View::new().render(),
     ],
   )
-}
-
-///|
-/// Standalone entry point — see `connect/main.mbt`.
-fn main {
-  if @dom.document().getElementById("endor-demo") is Some(el) {
-    hydrate(el, @jsc.any("standalone"))
-  }
 }

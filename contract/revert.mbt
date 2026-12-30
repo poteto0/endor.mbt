@@ -15,17 +15,21 @@
 ///   inspect(insufficient.selector().unwrap(), content="0xcf479181")
 /// }
 /// ```
+#derive(Eq, @debug.Debug)
 pub(all) struct ErrorDef {
   /// The name Solidity gave it — `error InsufficientBalance(...)`.
   name : String
   /// Its parameters, in declaration order.
   inputs : Array[@types.AbiType]
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub impl Show for ErrorDef with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend ErrorDef with Show::{to_string}
 
 ///|
 /// The four bytes a revert of this error starts with, computed the way a
@@ -68,7 +72,7 @@ pub fn ErrorDef::selector(self : ErrorDef) -> @types.Hex? {
 /// ```
 pub fn revert_error(
   error : @provider.ProviderError,
-  errors? : Array[ErrorDef] = [],
+  errors~ : Array[ErrorDef] = [],
 ) -> ContractError {
   guard error is Reverted(data~, ..) else { return Rpc(error) }
   let digits = data.digits()

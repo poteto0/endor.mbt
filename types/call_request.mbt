@@ -20,12 +20,13 @@
 ///   )
 /// }
 /// ```
-pub struct CallRequest {
-  priv to : Address
-  priv from : Address?
-  priv data : Hex?
-  priv value : Wei?
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct CallRequest {
+  to : Address
+  from : Address?
+  data : Hex?
+  value : Wei?
+}
 
 ///|
 /// Describe a call to `to`. Every other field is optional and left out of the
@@ -37,7 +38,7 @@ pub fn CallRequest::new(
   data? : Hex,
   value? : Wei,
 ) -> CallRequest {
-  CallRequest::{ to, from, data, value }
+  CallRequest::{ to, from, data, value, }
 }
 
 ///|

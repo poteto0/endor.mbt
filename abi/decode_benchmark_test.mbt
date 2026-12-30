@@ -10,8 +10,8 @@ fn bench_hex(digits : String) -> @types.Hex {
 ///|
 /// A dynamic array of `count` elements, as it arrives on the wire: the offset
 /// to the tail, the length, then the elements.
-fn array_data(count : Int) -> @types.Hex {
-  let out = StringBuilder::new()
+fn array_data(count : Int32) -> @types.Hex {
+  let out = StringBuilder()
   out.write_string(word("20"))
   out.write_string(word(count.to_string(radix=16)))
   for i in 0..<count {

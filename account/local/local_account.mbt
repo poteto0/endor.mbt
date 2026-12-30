@@ -12,9 +12,9 @@ const V_OFFSET = 27
 /// backend, or a test — and the account that can lose the key, so a browser is
 /// the wrong place for one. The address is derived in the constructor, so an
 /// account cannot claim an address its key does not sign for.
-pub struct LocalAccount {
-  priv priv_key : @secp256k1.PrivateKey
-  priv address : @types.Address
+struct LocalAccount {
+  priv_key : @secp256k1.PrivateKey
+  address : @types.Address
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn LocalAccount::new(
   let address = @types.Address::from_public_key(priv_key.public_key()) catch {
     e => raise @account.AccountError::InvalidPrivateKey(e.to_string())
   }
-  LocalAccount::{ priv_key, address }
+  LocalAccount::{ priv_key, address, }
 }
 
 ///|
@@ -170,4 +170,14 @@ pub impl @account.Account for LocalAccount with fn account_type(
   _self : LocalAccount,
 ) -> String {
   @account.LOCAL
+}
+
+///|
+pub extend LocalAccount with @account.Account::{
+  sign_transaction,
+  sign_message,
+  sign_typed_data,
+  sign_authorization,
+  address,
+  account_type,
 }

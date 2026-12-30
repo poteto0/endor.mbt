@@ -30,9 +30,10 @@ fn parse_hash32(s : String, what~ : String) -> String raise CodecError {
 /// A raw `0x`-prefixed byte string as carried by JSON-RPC (e.g. `data`,
 /// signatures, transaction hashes). The body must have an even number of hex
 /// digits so it maps to whole bytes.
-pub struct Hex {
-  priv inner : String
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct Hex {
+  inner : String
+}
 
 ///|
 /// Parse and validate a `0x`-prefixed hex byte string (even length).
@@ -67,7 +68,7 @@ pub fn Hex::from_digits(digits : StringView) -> Hex raise CodecError {
   guard normal.length() % 2 == 0 else {
     raise InvalidLength("hex byte string must have even length: 0x\{digits}")
   }
-  Hex::{ inner: "0x" + normal.to_owned() }
+  Hex::{ inner: "0x" + normal.to_owned(), }
 }
 
 ///|
@@ -76,7 +77,7 @@ pub fn Hex::from_digits(digits : StringView) -> Hex raise CodecError {
 /// to hand a wallet something that was computed rather than read back: ABI
 /// calldata, or a `keccak256` digest.
 pub fn Hex::from_bytes(bytes : Bytes) -> Hex {
-  Hex::{ inner: "0x" + @codec.digits_of_bytes(bytes) }
+  Hex::{ inner: "0x" + @codec.digits_of_bytes(bytes), }
 }
 
 ///|
@@ -114,7 +115,7 @@ pub fn Hex::digits(self : Hex) -> String {
 /// }
 /// ```
 pub fn Hex::concat(self : Hex, other : Hex) -> Hex {
-  Hex::{ inner: self.inner + other.digits_view().to_owned() }
+  Hex::{ inner: self.inner + other.digits_view().to_owned(), }
 }
 
 ///|
@@ -152,7 +153,7 @@ pub fn Hex::to_bytes(self : Hex) -> Bytes {
 
 ///|
 /// How many bytes the value holds.
-pub fn Hex::byte_length(self : Hex) -> Int {
+pub fn Hex::byte_length(self : Hex) -> Int32 {
   self.digits_view().length() / 2
 }
 

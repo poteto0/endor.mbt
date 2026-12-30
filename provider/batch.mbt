@@ -8,15 +8,16 @@
 /// )
 /// inspect(call.method_name(), content="eth_chainId")
 /// ```
-pub struct BatchCall {
-  priv method_name : String
-  priv params : Json
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct BatchCall {
+  method_name : String
+  params : Json
+}
 
 ///|
 /// Build one call of a batch.
 pub fn BatchCall::new(method_name~ : String, params~ : Json) -> BatchCall {
-  BatchCall::{ method_name, params }
+  BatchCall::{ method_name, params, }
 }
 
 ///|
@@ -56,7 +57,7 @@ pub fn BatchCall::params(self : BatchCall) -> Json {
 pub async fn[P : Provider] request_many(
   p : P,
   calls : Array[BatchCall],
-  max_concurrent? : Int,
+  max_concurrent? : Int32,
 ) -> Array[Result[Json, ProviderError]] raise ProviderError {
   let tasks : Array[async () -> Result[Json, ProviderError]] = calls.map(one => {
     () => {
@@ -67,8 +68,8 @@ pub async fn[P : Provider] request_many(
   })
   // An empty batch spawns nothing, so it answers `[]` without a round trip.
   @async.all(tasks[:], max_concurrent?) catch {
-    // Each task keeps its own failure, so nothing but a cancellation of the
-    // group gets out this way.
-    e => raise Transport("the batch was cancelled: \{e}")
+    // Each task keeps its own failure and a cancellation is no error, so this
+    // answers for the type `@async.all` declares and nothing else.
+    e => raise Transport("the batch failed: \{e}")
   }
 }

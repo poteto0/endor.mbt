@@ -5,6 +5,7 @@
 /// carried whole rather than flattened into a string: a caller can still match
 /// on the `ProviderError` inside. `Incomplete` is the client's own — a field it
 /// was asked to fill in and could not.
+#derive(Eq, Debug)
 pub(all) suberror WalletError {
   /// The transport, or the node behind it, said no.
   Provider(@provider.ProviderError)
@@ -13,7 +14,7 @@ pub(all) suberror WalletError {
   /// A transaction field was left out and could not be worked out from the
   /// node either.
   Incomplete(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the variant list stays
@@ -21,6 +22,9 @@ pub(all) suberror WalletError {
 pub impl Show for WalletError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend WalletError with Show::{to_string}
 
 ///|
 /// One line to put in front of a person. The two wrapped errors already answer

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/wallet"
 
 import {
@@ -12,37 +12,45 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror WalletError {
   Provider(@provider.ProviderError)
   Account(@account.AccountError)
   Incomplete(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn WalletError::is_retryable(Self) -> Bool
 pub fn WalletError::message(Self) -> String
+pub fn WalletError::to_string(Self) -> String
 pub impl Show for WalletError
 
 // Types and methods
-pub struct JsonRpcAccount[P] {
-  // private fields
-}
+type JsonRpcAccount[P]
+pub fn[P : @provider.Provider] JsonRpcAccount::account_type(Self[P]) -> String
+pub fn[P : @provider.Provider] JsonRpcAccount::address(Self[P]) -> @types.Address raise @account.AccountError
 pub fn[P] JsonRpcAccount::new(P, @types.Address) -> Self[P]
+pub async fn[P : @provider.Provider] JsonRpcAccount::sign_authorization(Self[P], @types.Authorization) -> @types.SignedAuthorization raise @account.AccountError
+pub async fn[P : @provider.Provider] JsonRpcAccount::sign_message(Self[P], @types.Hex) -> @types.Hex raise @account.AccountError
+pub async fn[P : @provider.Provider] JsonRpcAccount::sign_transaction(Self[P], @types.UnsignedTransaction) -> @types.Hex raise @account.AccountError
+pub async fn[P : @provider.Provider] JsonRpcAccount::sign_typed_data(Self[P], @eip712.TypedData) -> @types.Hex raise @account.AccountError
 pub impl[P : @provider.Provider] @account.Account for JsonRpcAccount[P]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Nonces {
   transaction : @types.Quantity
   authorization : @types.Quantity
-} derive(Eq, @debug.Debug)
+}
+pub fn Nonces::to_string(Self) -> String
 pub impl Show for Nonces
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Sponsorship {
   SelfSponsored
   Sponsored(@types.Address)
-} derive(Eq, @debug.Debug)
+}
+pub fn Sponsorship::to_string(Self) -> String
 pub impl Show for Sponsorship
 
-pub struct WalletClient[P, A] {
-  // private fields
-}
+type WalletClient[P, A]
 pub fn[P, A : @account.Account] WalletClient::address(Self[P, A]) -> @types.Address raise WalletError
 pub async fn[P : @provider.Provider] WalletClient::connect(P) -> Self[P, JsonRpcAccount[P]] raise WalletError
 pub fn[P, A] WalletClient::new(P, A) -> Self[P, A]

@@ -18,8 +18,8 @@ fn strings_only(j : Json) -> String raise CodecError {
 /// decoded `Map`, not the JSON around it.
 fn some_fields() -> Map[String, Json] {
   {
-    "topics": Json::array(["0xaa".to_json(), "0xbb".to_json()]),
-    "data": "0xcc".to_json(),
+    "topics": Json::array([Json("0xaa"), Json("0xbb")]),
+    "data": Json("0xcc"),
     "contractAddress": Json::null(),
   }
 }
@@ -35,7 +35,7 @@ test "a value of the wrong shape is reported against the name it was read for" {
     content="3",
   )
   inspect(
-    json_array(Json::array(["0xaa".to_json()]), what="topics").length(),
+    json_array(Json::array([Json("0xaa")]), what="topics").length(),
     content="1",
   )
   try json_object(Json::array([]), what="receipt") |> ignore catch {
@@ -55,7 +55,7 @@ test "a value of the wrong shape is reported against the name it was read for" {
 ///|
 test "every element of an array is decoded, in order" {
   let decoded = json_array_of(
-    Json::array(["a".to_json(), "b".to_json()]),
+    Json::array([Json("a"), Json("b")]),
     what="topics",
     strings_only,
   )

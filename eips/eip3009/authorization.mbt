@@ -8,15 +8,15 @@
 ///
 /// ```mbt check
 /// test "doc: sign a transfer authorization" {
-///   let auth = Authorization::new(
+///   let auth = @eip3009.Authorization::new(
 ///     from=@types.Address::from_string("0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826"),
 ///     to=@types.Address::from_string("0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"),
 ///     value=1000000,
 ///     valid_before=2000000000,
-///     nonce=draw_nonce(),
+///     nonce=@eip3009.draw_nonce(),
 ///   )
 ///   let document = auth.transfer_typed_data(
-///     domain(
+///     @eip3009.domain(
 ///       name="USD Coin",
 ///       chain_id=@types.ChainId::mainnet(),
 ///       token=@types.Address::from_string(
@@ -35,14 +35,15 @@
 /// The same value describes both of EIP-3009's transfers, which differ in
 /// nothing but their type name; which one it is signed as is chosen by
 /// `transfer_typed_data` or `receive_typed_data`.
-pub struct Authorization {
-  priv from : @types.Address
-  priv to : @types.Address
-  priv value : BigInt
-  priv valid_after : BigInt
-  priv valid_before : BigInt
-  priv nonce : @types.Hex
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Authorization {
+  from : @types.Address
+  to : @types.Address
+  value : BigInt
+  valid_after : BigInt
+  valid_before : BigInt
+  nonce : @types.Hex
+}
 
 ///|
 /// Describe an authorization.
@@ -55,7 +56,7 @@ pub fn Authorization::new(
   from~ : @types.Address,
   to~ : @types.Address,
   value~ : BigInt,
-  valid_after? : BigInt = 0,
+  valid_after~ : BigInt = 0,
   valid_before~ : BigInt,
   nonce~ : @types.Hex,
 ) -> Authorization raise @types.CodecError {
@@ -68,7 +69,7 @@ pub fn Authorization::new(
     )
   }
   check_nonce(nonce)
-  Authorization::{ from, to, value, valid_after, valid_before, nonce }
+  Authorization::{ from, to, value, valid_after, valid_before, nonce, }
 }
 
 ///|
@@ -115,9 +116,9 @@ fn Authorization::to_json(self : Authorization) -> Json {
   {
     "from": self.from.to_json(),
     "to": self.to.to_json(),
-    "value": self.value.to_string().to_json(),
-    "validAfter": self.valid_after.to_string().to_json(),
-    "validBefore": self.valid_before.to_string().to_json(),
+    "value": Json(self.value.to_string()),
+    "validAfter": Json(self.valid_after.to_string()),
+    "validBefore": Json(self.valid_before.to_string()),
     "nonce": self.nonce.to_json(),
   }
 }
@@ -174,10 +175,11 @@ fn Authorization::typed_data(
 ///
 /// Only the account that signed it may cancel it, which is why this carries an
 /// `authorizer` rather than reusing the transfer's `from`.
-pub struct CancelAuthorization {
-  priv authorizer : @types.Address
-  priv nonce : @types.Hex
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct CancelAuthorization {
+  authorizer : @types.Address
+  nonce : @types.Hex
+}
 
 ///|
 /// Describe a cancellation. The `nonce` is the one the authorization being
@@ -187,7 +189,7 @@ pub fn CancelAuthorization::new(
   nonce~ : @types.Hex,
 ) -> CancelAuthorization raise @types.CodecError {
   check_nonce(nonce)
-  CancelAuthorization::{ authorizer, nonce }
+  CancelAuthorization::{ authorizer, nonce, }
 }
 
 ///|
@@ -254,7 +256,7 @@ fn document(
 /// token: it is `name()`, and it must match byte for byte.
 pub fn domain(
   name~ : String,
-  version? : String = "1",
+  version~ : String = "1",
   chain_id~ : @types.ChainId,
   token~ : @types.Address,
 ) -> @eip712.TypedDataDomain raise @types.CodecError {

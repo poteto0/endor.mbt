@@ -134,9 +134,10 @@ that is not worth solving; if you are fanning out hundreds of requests at once,
 spread them yourself before they leave.
 
 **It does not outlive a cancellation.** A retry that is waiting when its task is
-cancelled stops waiting and raises `Transport` saying so, rather than holding the
-cancellation open for another backoff; one cancelled before the wait begins
-re-raises the failure it was about to retry, unchanged.
+cancelled stops waiting and lets the cancellation through, rather than holding it
+open for another backoff. That is not an error, so no `catch` of yours sees it:
+put cleanup in a `defer`. One cancelled before the wait begins re-raises the
+failure it was about to retry, unchanged.
 
 **It does not make a failure disappear.** After the last attempt the original
 error is raised — the same variant, from the same source — so everything on the

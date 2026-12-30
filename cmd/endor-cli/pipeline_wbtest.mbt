@@ -12,7 +12,7 @@
 const FIXTURE = "../fixtures/abi/erc20.abi"
 
 ///|
-let fixture_abi_cache : Ref[String?] = { val: None }
+let fixture_abi_cache : Ref[String?] = { val: None, }
 
 ///|
 /// The fixture's bytes, read once and shared by every test below — every test
@@ -68,7 +68,7 @@ test "the fixture ABI goes in and a MoonBit package comes out" {
   assert_eq(generate_all(config), 0)
   // named after the file, not after anything inside the ABI
   let code = @fs.read_file_to_string(join(out, "erc20.mbt"))
-  assert_true(code.contains("pub struct Erc20 {"))
+  assert_true(code.contains("struct Erc20 {"))
   assert_true(
     code.contains("pub async fn[P : @provider.Provider] Erc20::balance_of("),
   )
@@ -285,7 +285,7 @@ test "init leaves a directory that abi can run in" {
   assert_eq(config.abi_in, "./abi")
   assert_eq(config.abi_out, "./outputs")
   // the input directory is there, so this is "nothing to do", not a failure
-  assert_eq(generate_all({ ..config, abi_in: join(dir, config.abi_in) }), 0)
+  assert_eq(generate_all({ ..config, abi_in: join(dir, config.abi_in), }), 0)
 }
 
 ///|

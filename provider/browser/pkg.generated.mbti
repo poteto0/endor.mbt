@@ -1,7 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/provider/browser"
 
 import {
+  "moonbitlang/core/json",
   "poteto0/endor/provider",
 }
 
@@ -10,15 +11,15 @@ import {
 // Errors
 
 // Types and methods
-pub struct BrowserProvider {
-  // private fields
-}
+type BrowserProvider
 pub fn BrowserProvider::detect() -> Self?
-pub async fn BrowserProvider::discover(timeout_ms? : Int) -> Array[DiscoveredWallet]
+pub async fn BrowserProvider::discover(timeout_ms? : Int32) -> Array[DiscoveredWallet]
 pub fn BrowserProvider::has_events(Self) -> Bool
 pub fn BrowserProvider::is_metamask(Self) -> Bool
 pub fn BrowserProvider::on_announce((ProviderInfo, Self) -> Unit) -> @provider.Subscription
+pub async fn BrowserProvider::request(Self, method_name~ : String, params~ : @json.Json) -> @json.Json raise @provider.ProviderError
 pub fn BrowserProvider::require() -> Self raise @provider.ProviderError
+pub fn BrowserProvider::subscribe(Self, event~ : String, handler~ : (@json.Json) -> Unit) -> @provider.Subscription
 pub fn BrowserProvider::with_retry(Self, @provider.RetryPolicy) -> Self
 pub impl @provider.EventSource for BrowserProvider
 pub impl @provider.Provider for BrowserProvider
@@ -34,7 +35,7 @@ pub(all) struct ProviderInfo {
   icon : String
   rdns : String
 }
-pub fn ProviderInfo::from_json(Json) -> Self?
+pub fn ProviderInfo::from_json(@json.Json) -> Self?
 
 // Type aliases
 

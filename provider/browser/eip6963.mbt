@@ -44,7 +44,7 @@ pub fn ProviderInfo::from_json(json : Json) -> ProviderInfo? {
   guard icon.has_prefix("data:image/") && is_rdns(rdns) && is_uuid_v4(uuid) else {
     return None
   }
-  Some(ProviderInfo::{ uuid, name, icon, rdns })
+  Some(ProviderInfo::{ uuid, name, icon, rdns, })
 }
 
 ///|
@@ -54,20 +54,7 @@ pub fn ProviderInfo::from_json(json : Json) -> ProviderInfo? {
 /// cheap to announce as anything else — only that a dapp keying on it is
 /// keying on something domain-shaped.
 fn is_rdns(rdns : StringView) -> Bool {
-  let labels = rdns.split(".").collect()
-  guard labels.length() >= 2 &&
-    // a domain name does not start with a digit
-    rdns.iter().take(1).all(c => !c.is_ascii_digit()) else {
-    return false
-  }
-  labels
-  .iter()
-  .all(label => {
-    label.length() > 0 &&
-    label
-    .iter()
-    .all(c => c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '-')
-  })
+  rdns =~ re"^[A-Za-z\-][A-Za-z0-9\-]*(\.[A-Za-z0-9\-]+)+$"
 }
 
 ///|
@@ -75,21 +62,7 @@ fn is_rdns(rdns : StringView) -> Bool {
 /// nibble `4`, and an RFC 4122 variant. Fresh per page load and no identity in
 /// itself, but a dapp that indexes a picker by it wants what the EIP promised.
 fn is_uuid_v4(uuid : StringView) -> Bool {
-  guard uuid.length() == 36 else { return false }
-  guard uuid.unsafe_get(8) == '-' &&
-    uuid.unsafe_get(13) == '-' &&
-    uuid.unsafe_get(18) == '-' &&
-    uuid.unsafe_get(23) == '-' &&
-    uuid.unsafe_get(14) == '4' &&
-    uuid.unsafe_get(19) is ('8' | '9' | 'a' | 'b' | 'A' | 'B') else {
-    return false
-  }
-  // the version and variant nibbles are read above
-  @codec.is_hex_digits(uuid[0:8]) &&
-  @codec.is_hex_digits(uuid[9:13]) &&
-  @codec.is_hex_digits(uuid[15:18]) &&
-  @codec.is_hex_digits(uuid[20:23]) &&
-  @codec.is_hex_digits(uuid[24:36])
+  uuid =~ re"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-4[0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$"
 }
 
 ///|
@@ -151,13 +124,13 @@ pub fn BrowserProvider::on_announce(
 /// }
 /// ```
 pub async fn BrowserProvider::discover(
-  timeout_ms? : Int = 300,
+  timeout_ms~ : Int32 = 300,
 ) -> Array[DiscoveredWallet] {
   let found = []
   let seen : Set[String] = Set([])
   let sub = BrowserProvider::on_announce((info, provider) => {
-    if seen.add_and_check(info.rdns) {
-      found.push(DiscoveredWallet::{ info: Some(info), provider })
+    if seen.insert_and_check(info.rdns) {
+      found.push(DiscoveredWallet::{ info: Some(info), provider, })
     }
   })
   let injected = BrowserProvider::detect()
@@ -165,13 +138,11 @@ pub async fn BrowserProvider::discover(
   // there would only delay the fallback
   if @js.has_window_events() {
     // a cancelled wait is still an answer: report the wallets already announced
-    @async.sleep(timeout_ms) catch {
-      _ => ()
-    }
+    @async.handle_cancellation(() => @async.sleep(timeout_ms)) |> ignore
   }
   sub.unsubscribe()
   if found.is_empty() && injected is Some(provider) {
-    found.push(DiscoveredWallet::{ info: None, provider })
+    found.push(DiscoveredWallet::{ info: None, provider, })
   }
   found
 }

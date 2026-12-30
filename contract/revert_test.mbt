@@ -24,7 +24,7 @@ fn revert_data(
 ///|
 /// `error InsufficientBalance(uint256 have, uint256 want)`.
 fn insufficient_balance() -> @contract.ErrorDef {
-  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)] }
+  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)], }
 }
 
 ///|
@@ -105,7 +105,7 @@ test "a declared custom error is decoded down to its arguments" {
 
 ///|
 test "a definition that does not match is not tried" {
-  let other : @contract.ErrorDef = { name: "Unauthorized", inputs: [Address] }
+  let other : @contract.ErrorDef = { name: "Unauthorized", inputs: [Address], }
   inspect(
     @contract.revert_error(reverted(insufficient_balance_data()), errors=[other]),
     content="CustomError(0xcf479181)",
@@ -114,7 +114,7 @@ test "a definition that does not match is not tried" {
 
 ///|
 test "a definition naming a width that cannot exist has no selector" {
-  let impossible : @contract.ErrorDef = { name: "Nope", inputs: [Uint(7)] }
+  let impossible : @contract.ErrorDef = { name: "Nope", inputs: [Uint(7)], }
   assert_eq(impossible.selector(), None)
   // and so it matches nothing rather than stopping the search
   inspect(

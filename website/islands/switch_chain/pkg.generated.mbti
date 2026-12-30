@@ -1,20 +1,17 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor-website-islands/switch_chain"
 
 import {
-  "mizchi/js/core",
   "mizchi/js_browser/dom",
+  "mizchi/js_core",
 }
 
 // Values
-pub fn hydrate(@dom.Element, @core.Any) -> Unit
+pub fn hydrate(@dom.Element, @js_core.Any) -> Unit
 
 // Errors
 
 // Types and methods
-type Chain
-
-type View
 
 // Type aliases
 

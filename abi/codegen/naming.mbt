@@ -11,7 +11,7 @@
 /// inspect(@codegen.pascal_case("my-token.abi"), content="MyTokenAbi")
 /// ```
 pub fn pascal_case(name : String) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   let mut fresh = true
   for c in name {
     if c is ('_' | '-' | '.' | ' ') {
@@ -39,7 +39,7 @@ pub fn pascal_case(name : String) -> String {
 /// ```
 pub fn snake_case(name : String) -> String {
   let chars = name.to_array()
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   let mut last_underscore = true // suppress a leading underscore
   for i, c in chars {
     if c.is_ascii_uppercase() {

@@ -16,14 +16,15 @@
 ///   )
 /// }
 /// ```
-pub struct BlockHash {
-  priv inner : String
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct BlockHash {
+  inner : String
+}
 
 ///|
 /// Parse and validate a 32-byte hex block hash.
 pub fn BlockHash::from_string(s : String) -> BlockHash raise CodecError {
-  BlockHash::{ inner: parse_hash32(s, what="block hash") }
+  BlockHash::{ inner: parse_hash32(s, what="block hash"), }
 }
 
 ///|

@@ -23,15 +23,17 @@ fn transfer_topic() -> @types.Topic {
 /// receipt's logs — which is why `Log::from_json` is the same decoder.
 fn a_log() -> Json {
   {
-    "address": TOKEN.to_json(),
-    "topics": Json::array([TRANSFER_TOPIC.to_json()]),
-    "data": "0x0000000000000000000000000000000000000000000000000000000000000001".to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "blockHash": A_BLOCK.to_json(),
-    "transactionHash": TX_HASH.to_json(),
-    "transactionIndex": "0x2".to_json(),
-    "logIndex": "0x7".to_json(),
-    "removed": false.to_json(),
+    "address": Json(TOKEN),
+    "topics": Json::array([Json(TRANSFER_TOPIC)]),
+    "data": Json(
+      "0x0000000000000000000000000000000000000000000000000000000000000001",
+    ),
+    "blockNumber": Json("0x1b4"),
+    "blockHash": Json(A_BLOCK),
+    "transactionHash": Json(TX_HASH),
+    "transactionIndex": Json("0x2"),
+    "logIndex": Json("0x7"),
+    "removed": Json(false),
   }
 }
 

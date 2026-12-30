@@ -5,5 +5,4 @@ import {
   "poteto0/endor/contract",
   "poteto0/endor/account",
   "poteto0/endor/wallet",
-  "moonbitlang/core/debug",
 }

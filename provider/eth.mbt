@@ -132,7 +132,7 @@ pub async fn[P : Provider] chain_id(
 pub async fn[P : Provider] balance(
   provider : P,
   who : @types.Address,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.Wei raise ProviderError {
   invoke_rpc(
     provider,
@@ -182,7 +182,7 @@ pub async fn[P : Provider] block_number(
 pub async fn[P : Provider] transaction_count(
   provider : P,
   who : @types.Address,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> UInt64 raise ProviderError {
   invoke_rpc(
     provider,
@@ -234,7 +234,7 @@ pub async fn[P : Provider] gas_price(
 pub async fn[P : Provider] code(
   provider : P,
   who : @types.Address,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.Hex raise ProviderError {
   invoke_rpc(
     provider,
@@ -268,7 +268,7 @@ pub async fn[P : Provider] storage_at(
   provider : P,
   who : @types.Address,
   slot : @types.Hex,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.Hex raise ProviderError {
   invoke_rpc(
     provider,
@@ -300,7 +300,7 @@ pub async fn[P : Provider] storage_at(
 pub async fn[P : Provider] is_contract(
   provider : P,
   who : @types.Address,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> Bool raise ProviderError {
   !code(provider, who, block~).is_empty()
 }
@@ -325,7 +325,7 @@ pub async fn[P : Provider] is_contract(
 pub async fn[P : Provider] call(
   provider : P,
   request : @types.CallRequest,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.Hex raise ProviderError {
   invoke_rpc(
     provider,
@@ -387,7 +387,7 @@ pub async fn[P : Provider] estimate_gas(
 pub async fn[P : Provider] create_access_list(
   provider : P,
   request : @types.CallRequest,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.AccessListEstimate raise ProviderError {
   invoke_rpc(
     provider,
@@ -417,12 +417,12 @@ pub async fn[P : Provider] create_access_list(
 /// ```
 pub async fn[P : Provider] block_by_number(
   provider : P,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> @types.Block? raise ProviderError {
   invoke_rpc(
     provider,
     method_name="eth_getBlockByNumber",
-    params=Json::array([block.to_json(), false.to_json()]),
+    params=Json::array([block.to_json(), Json(false)]),
     decode=j => decode_optional(j, @types.Block::from_json),
   )
 }
@@ -450,7 +450,7 @@ pub async fn[P : Provider] block_by_hash(
   invoke_rpc(
     provider,
     method_name="eth_getBlockByHash",
-    params=Json::array([hash.to_json(), false.to_json()]),
+    params=Json::array([hash.to_json(), Json(false)]),
     decode=j => decode_optional(j, @types.Block::from_json),
   )
 }
@@ -472,7 +472,7 @@ pub async fn[P : Provider] block_by_hash(
 /// ```
 pub async fn[P : Provider] block_transaction_count_by_number(
   provider : P,
-  block? : @types.BlockTag = Latest,
+  block~ : @types.BlockTag = Latest,
 ) -> UInt64? raise ProviderError {
   block_transaction_count(
     provider,
@@ -655,9 +655,9 @@ pub async fn[P : Provider] transaction_by_hash(
 pub async fn[P : Provider] wait_for_receipt(
   provider : P,
   tx_hash : @types.TxHash,
-  confirmations? : Int = 1,
-  timeout? : Int = 60_000,
-  poll_interval? : Int = 1_000,
+  confirmations~ : Int32 = 1,
+  timeout~ : Int32 = 60_000,
+  poll_interval~ : Int32 = 1_000,
 ) -> @types.TransactionReceipt raise ProviderError {
   guard confirmations >= 1 else {
     raise InvalidConfig(
@@ -693,10 +693,7 @@ pub async fn[P : Provider] wait_for_receipt(
 ///|
 /// Wait one poll interval, or answer `false` once `deadline` has passed. Both
 /// halves of the wait share the deadline, so `timeout` covers the whole call.
-async fn poll_again(
-  deadline : Int64,
-  poll_interval : Int,
-) -> Bool raise ProviderError {
+async fn poll_again(deadline : Int64, poll_interval : Int32) -> Bool noraise {
   let remaining = deadline - @async.now()
   guard remaining > 0 else { return false }
   // never nap past the deadline
@@ -705,9 +702,7 @@ async fn poll_again(
   } else {
     poll_interval
   }
-  @async.sleep(nap) catch {
-    e => raise Transport("waiting to poll again: \{e}")
-  }
+  pause(nap)
   true
 }
 

@@ -20,12 +20,13 @@
 ///   )
 /// }
 /// ```
-pub struct PreparedCall {
-  priv to : @types.Address
-  priv calldata : @types.Hex
-  priv outputs : Array[@types.AbiType]
-  priv errors : Array[ErrorDef]
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct PreparedCall {
+  to : @types.Address
+  calldata : @types.Hex
+  outputs : Array[@types.AbiType]
+  errors : Array[ErrorDef]
+}
 
 ///|
 /// Encode a call without making it: everything `call` does before the RPC.
@@ -51,14 +52,14 @@ pub struct PreparedCall {
 pub fn Contract::prepare(
   self : Contract,
   name~ : String,
-  inputs? : Array[@types.AbiType] = [],
-  args? : Array[@types.AbiValue] = [],
-  outputs? : Array[@types.AbiType] = [],
+  inputs~ : Array[@types.AbiType] = [],
+  args~ : Array[@types.AbiValue] = [],
+  outputs~ : Array[@types.AbiType] = [],
 ) -> PreparedCall raise ContractError {
   let calldata = @abi.encode_call(name~, inputs~, args~) catch {
     e => raise Abi(e)
   }
-  PreparedCall::{ to: self.at, calldata, outputs, errors: self.errors }
+  PreparedCall::{ to: self.at, calldata, outputs, errors: self.errors, }
 }
 
 ///|

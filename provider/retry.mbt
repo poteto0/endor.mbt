@@ -15,20 +15,15 @@ pub async fn retry_loop(
   if is_not_idempotent(method_name) {
     return call()
   }
-  retry_loop_of(label=method_name, policy~, call)
+  retry_loop_of(policy~, call)
 }
 
 ///|
 /// The loop itself, for a caller that has already settled idempotency some other
 /// way — a JSON-RPC batch does it by admission.
-///
-/// `label` names the thing being retried in a cancellation message and decides
-/// nothing. Splitting it off the method name keeps such a caller from inventing
-/// a name that misses the send-once list.
 #internal(internal, "the retry loop is not public API")
 #doc(hidden)
 pub async fn retry_loop_of(
-  label~ : String,
   policy~ : RetryPolicy,
   call : async () -> Json raise ProviderError,
 ) -> Json raise ProviderError {
@@ -52,17 +47,22 @@ pub async fn retry_loop_of(
           }
           None => delay
         }
-        // `sleep` raises `Error` on cancellation, which cannot cross a
-        // `ProviderError` boundary as itself
-        @async.sleep(wait) catch {
-          cancelled =>
-            raise Transport("the retry of \{label} was cancelled: \{cancelled}")
-        }
+        pause(wait)
         continue attempt + 1, next_delay(policy.strategy, delay)
       }
     } noraise {
       answer => return answer
     }
+  }
+}
+
+///|
+/// `@async.sleep`, which raises nothing on any backend and is typed as if it
+/// did on `wasm-gc`. The `catch` is for that signature alone.
+#warnings("-unused_try")
+async fn pause(ms : Int32) -> Unit noraise {
+  @async.sleep(ms) catch {
+    _ => ()
   }
 }
 
@@ -73,19 +73,19 @@ pub async fn retry_loop_of(
 ///
 /// A minute: past every backoff this loop runs, and short of the quota windows a
 /// hosted RPC hands out.
-const MAX_RETRY_AFTER_S : Int = 60
+const MAX_RETRY_AFTER_S : Int32 = 60
 
 ///|
 /// How long the node asked to be left alone for. Only an HTTP response carries
 /// such a request, and only `provider/http/endpoint` reads one off the wire.
-fn retry_after_seconds(error : ProviderError) -> Int? {
+fn retry_after_seconds(error : ProviderError) -> Int32? {
   guard error is HttpStatus(info~, ..) else { return None }
   info.retry_after()
 }
 
 ///|
 /// The wait before the second attempt.
-fn first_delay(strategy : @async.RetryMethod) -> Int {
+fn first_delay(strategy : @async.RetryMethod) -> Int32 {
   match strategy {
     Immediate => 0
     FixedDelay(delay) => delay
@@ -96,7 +96,7 @@ fn first_delay(strategy : @async.RetryMethod) -> Int {
 ///|
 /// The wait after one that was `delay` — the growth `ExponentialDelay`
 /// describes, and no growth at all for the other two.
-fn next_delay(strategy : @async.RetryMethod, delay : Int) -> Int {
+fn next_delay(strategy : @async.RetryMethod, delay : Int32) -> Int32 {
   match strategy {
     Immediate | FixedDelay(_) => delay
     ExponentialDelay(factor~, maximum~, ..) => {

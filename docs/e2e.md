@@ -72,7 +72,7 @@ the published release:
   proves the read layer needs no wallet at all.
 - `e2e/` — the test cases, and nothing else.
 
-`backend/` and `e2e/` never ship. `moon.mod` excludes both and
+`backend/` and `e2e/` never ship. `.moonignore` lists both and
 `just release-check` asserts it before a tag exists — a mooncakes release
 cannot be taken back, and a wallet SDK that hands consumers a function
 overwriting `globalThis.ethereum` would be a real footgun.

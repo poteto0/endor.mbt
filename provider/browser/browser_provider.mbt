@@ -3,16 +3,16 @@
 ///
 /// Supports MetaMask, Rabby, and other browser wallets that expose
 /// an EIP-1193 compatible provider.
-pub struct BrowserProvider {
-  priv eth : @js.Ethereum
-  priv retry : @provider.RetryPolicy
+struct BrowserProvider {
+  eth : @js.Ethereum
+  retry : @provider.RetryPolicy
 }
 
 ///|
 /// The one place that defaults a wallet's fields, so `detect` and
 /// `on_announce` cannot drift apart.
 fn BrowserProvider::over(eth : @js.Ethereum) -> BrowserProvider {
-  BrowserProvider::{ eth, retry: @provider.RetryPolicy::default() }
+  BrowserProvider::{ eth, retry: @provider.RetryPolicy::default(), }
 }
 
 ///|
@@ -23,7 +23,7 @@ pub fn BrowserProvider::with_retry(
   self : BrowserProvider,
   policy : @provider.RetryPolicy,
 ) -> BrowserProvider {
-  { ..self, retry: policy }
+  { ..self, retry: policy, }
 }
 
 ///|
@@ -69,6 +69,9 @@ pub impl @provider.Provider for BrowserProvider with fn request(
     self.send_once(method_name~, params~)
   })
 }
+
+///|
+pub extend BrowserProvider with @provider.Provider::{request}
 
 ///|
 /// One attempt: one `ethereum.request`, one envelope read.

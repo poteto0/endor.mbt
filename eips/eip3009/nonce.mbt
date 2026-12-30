@@ -7,7 +7,7 @@
 ///
 /// ```mbt check
 /// test "doc: draw a nonce" {
-///   inspect(draw_nonce().byte_length(), content="32")
+///   inspect(@eip3009.draw_nonce().byte_length(), content="32")
 /// }
 /// ```
 pub fn draw_nonce() -> @types.Hex raise @types.CodecError {

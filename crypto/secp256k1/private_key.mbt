@@ -5,9 +5,9 @@
 /// multiplication to find and never changes. Opaque, because `from_bytes` is
 /// the only way to hold one — which is what makes "a `PrivateKey` is a scalar
 /// in `[1, N)`" true of every value of the type.
-pub struct PrivateKey {
-  priv scalar : @bigint.BigInt
-  priv public_key : Bytes
+struct PrivateKey {
+  scalar : @bigint.BigInt
+  public_key : Bytes
 }
 
 ///|
@@ -27,7 +27,7 @@ pub struct PrivateKey {
 /// ```
 pub fn PrivateKey::from_bytes(
   bytes : Bytes,
-  strict? : Bool = true,
+  strict~ : Bool = true,
 ) -> PrivateKey raise CurveError {
   guard !strict || bytes.length() == COORD_BYTES else {
     raise InvalidLength("need \{COORD_BYTES * 8} bits")
@@ -39,7 +39,7 @@ pub fn PrivateKey::from_bytes(
   let (x, y) = scalar_base_mult(scalar)
   // Encode once: the point never changes, and the tagged bytes are the only
   // form anything asks for.
-  { scalar, public_key: uncompressed(x, y) }
+  { scalar, public_key: uncompressed(x, y), }
 }
 
 ///|

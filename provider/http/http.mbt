@@ -33,11 +33,11 @@ pub(open) trait HttpTransport {
 ///   @provider.chain_id(@endpoint.at(url))
 /// }
 /// ```
-pub struct HttpProvider[T] {
-  priv transport : T
-  priv mut next_id : Int
-  priv retry : @provider.RetryPolicy
-  priv batch : Window?
+struct HttpProvider[T] {
+  transport : T
+  mut next_id : Int32
+  retry : @provider.RetryPolicy
+  batch : Window?
 }
 
 ///|
@@ -73,7 +73,7 @@ fn[T] HttpProvider::copied(
   retry~ : @provider.RetryPolicy,
   batch~ : @provider.BatchPolicy?,
 ) -> HttpProvider[T] {
-  { ..self, retry, batch: batch.map(Window::new) }
+  { ..self, retry, batch: batch.map(Window::new), }
 }
 
 ///|
@@ -141,6 +141,9 @@ pub impl[T : HttpTransport] @provider.Provider for HttpProvider[T] with fn reque
 }
 
 ///|
+pub extend HttpProvider with @provider.Provider::{request}
+
+///|
 /// One attempt: one id, one POST, one envelope read. Each retry comes back
 /// through here and takes a fresh id, which is what the node answers against.
 async fn[T : HttpTransport] HttpProvider::send_once(
@@ -171,7 +174,7 @@ async fn[T : HttpTransport] HttpProvider::send_once(
 ///|
 /// The request envelope, spelled once: a batched call and a lone one put the
 /// same four members on the wire, and only the brackets around them differ.
-fn envelope(id~ : Int, method_name~ : String, params~ : Json) -> Json {
+fn envelope(id~ : Int32, method_name~ : String, params~ : Json) -> Json {
   Json::object({
     "jsonrpc": Json::string("2.0"),
     "id": Json::number(id.to_double()),
@@ -187,6 +190,7 @@ fn envelope(id~ : Int, method_name~ : String, params~ : Json) -> Json {
 ///
 /// `null` is a legitimate result — a receipt for a transaction that has not
 /// been mined — so absence is the missing *key*, not the null value.
+#warnings("-result_error_return")
 fn read_answer(
   fields : Map[String, Json],
 ) -> Result[Json, @provider.ProviderError] raise @provider.ProviderError {
@@ -207,7 +211,7 @@ fn read_answer(
 /// *present and different* one is a mismatch.
 fn check_id(
   fields : Map[String, Json],
-  sent : Int,
+  sent : Int32,
 ) -> Unit raise @provider.ProviderError {
   match fields.get("id") {
     None | Some(Null) => ()

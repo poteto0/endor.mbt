@@ -1,15 +1,16 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/provider"
 
 import {
   "moonbitlang/async",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "poteto0/endor/eips/eip712",
   "poteto0/endor/types",
 }
 
 // Values
-pub const BODY_PREVIEW_CHARS : Int = 256
+pub const BODY_PREVIEW_CHARS : Int32 = 256
 
 pub async fn[P : Provider] accounts(P) -> Array[@types.Address] raise ProviderError
 
@@ -41,7 +42,7 @@ pub async fn[P : Provider] estimate_fees(P) -> @types.Fee raise ProviderError
 
 pub async fn[P : Provider] estimate_gas(P, @types.CallRequest) -> @types.Quantity raise ProviderError
 
-pub async fn[P : Provider] fee_history(P, block_count~ : Int, newest_block? : @types.BlockTag, reward_percentiles? : Array[Double]) -> @types.FeeHistory raise ProviderError
+pub async fn[P : Provider] fee_history(P, block_count~ : Int32, newest_block? : @types.BlockTag, reward_percentiles? : Array[Double]) -> @types.FeeHistory raise ProviderError
 
 pub async fn[P : Provider] gas_price(P) -> @types.Wei raise ProviderError
 
@@ -59,7 +60,7 @@ pub fn[E : EventSource] on_disconnect(E, (ProviderError) -> Unit) -> Subscriptio
 
 pub async fn[P : Provider] request_accounts(P) -> Array[@types.Address] raise ProviderError
 
-pub async fn[P : Provider] request_many(P, Array[BatchCall], max_concurrent? : Int) -> Array[Result[Json, ProviderError]] raise ProviderError
+pub async fn[P : Provider] request_many(P, Array[BatchCall], max_concurrent? : Int32) -> Array[Result[@json.Json, ProviderError]] raise ProviderError
 
 pub async fn[P : Provider] require_account(P) -> @types.Address raise ProviderError
 
@@ -85,9 +86,10 @@ pub async fn[P : Provider] transaction_count(P, @types.Address, block? : @types.
 
 pub async fn[P : Provider] transaction_receipt(P, @types.TxHash) -> @types.TransactionReceipt? raise ProviderError
 
-pub async fn[P : Provider] wait_for_receipt(P, @types.TxHash, confirmations? : Int, timeout? : Int, poll_interval? : Int) -> @types.TransactionReceipt raise ProviderError
+pub async fn[P : Provider] wait_for_receipt(P, @types.TxHash, confirmations? : Int32, timeout? : Int32, poll_interval? : Int32) -> @types.TransactionReceipt raise ProviderError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ProviderError {
   UserRejected
   Unauthorized
@@ -95,74 +97,67 @@ pub(all) suberror ProviderError {
   Disconnected
   ChainDisconnected
   UnrecognizedChain
-  Rpc(code~ : Int, message~ : String)
-  Reverted(code~ : Int, message~ : String, data~ : @types.Hex)
+  Rpc(code~ : Int32, message~ : String)
+  Reverted(code~ : Int32, message~ : String, data~ : @types.Hex)
   NotInstalled
   Transport(String)
-  HttpStatus(code~ : Int, url~ : String, info~ : HttpStatusInfo)
+  HttpStatus(code~ : Int32, url~ : String, info~ : HttpStatusInfo)
   MalformedResponse(String)
   Decode(method_name~ : String, cause~ : @types.CodecError)
   InvalidConfig(String)
   Timeout(String)
-} derive(Eq, @debug.Debug)
-pub fn ProviderError::code(Self) -> Int?
-pub fn ProviderError::from_code(Int, String, data? : Json) -> Self
-pub fn ProviderError::from_error_object(Json) -> Self
+}
+pub fn ProviderError::code(Self) -> Int32?
+pub fn ProviderError::from_code(Int32, String, data? : @json.Json) -> Self
+pub fn ProviderError::from_error_object(@json.Json) -> Self
 pub fn ProviderError::is_method_not_found(Self) -> Bool
 pub fn ProviderError::is_retryable(Self) -> Bool
 pub fn ProviderError::message(Self) -> String
+pub fn ProviderError::to_string(Self) -> String
 pub impl Show for ProviderError
 
 // Types and methods
 pub(all) enum Answer {
-  Answers(Json)
+  Answers(@json.Json)
   Raises(ProviderError)
 }
 
-pub struct BatchCall {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type BatchCall
 pub fn BatchCall::method_name(Self) -> String
-pub fn BatchCall::new(method_name~ : String, params~ : Json) -> Self
-pub fn BatchCall::params(Self) -> Json
+pub fn BatchCall::new(method_name~ : String, params~ : @json.Json) -> Self
+pub fn BatchCall::params(Self) -> @json.Json
 
-pub struct BatchPolicy {
-  // private fields
-}
+type BatchPolicy
 pub fn BatchPolicy::default() -> Self
-pub fn BatchPolicy::max_size(Self) -> Int
-pub fn BatchPolicy::new(wait? : Int, max_size? : Int) -> Self
-pub fn BatchPolicy::wait(Self) -> Int
+pub fn BatchPolicy::max_size(Self) -> Int32
+pub fn BatchPolicy::new(wait? : Int32, max_size? : Int32) -> Self
+pub fn BatchPolicy::wait(Self) -> Int32
 
-pub struct HttpStatusInfo {
-  // private fields
-} derive(Eq, @debug.Debug)
-pub fn HttpStatusInfo::new(retry_after? : Int) -> Self
-pub fn HttpStatusInfo::retry_after(Self) -> Int?
+#derive(Eq, @debug.Debug)
+type HttpStatusInfo
+pub fn HttpStatusInfo::new(retry_after? : Int32) -> Self
+pub fn HttpStatusInfo::retry_after(Self) -> Int32?
 
-pub struct MockProvider {
-  // private fields
-}
-pub fn MockProvider::calls(Self) -> Array[(String, Json)]
-pub fn MockProvider::emit(Self, event~ : String, payload~ : Json) -> Unit
-pub fn MockProvider::last_call(Self) -> (String, Json)?
+type MockProvider
+pub fn MockProvider::calls(Self) -> Array[(String, @json.Json)]
+pub fn MockProvider::emit(Self, event~ : String, payload~ : @json.Json) -> Unit
+pub fn MockProvider::last_call(Self) -> (String, @json.Json)?
 pub fn MockProvider::new() -> Self
-pub fn MockProvider::on(Self, method_name~ : String, response~ : Json) -> Self
+pub fn MockProvider::on(Self, method_name~ : String, response~ : @json.Json) -> Self
 pub fn MockProvider::on_error(Self, method_name~ : String, error~ : ProviderError) -> Self
 pub fn MockProvider::on_sequence(Self, method_name~ : String, answers~ : Array[Answer]) -> Self
+pub async fn MockProvider::request(Self, method_name~ : String, params~ : @json.Json) -> @json.Json raise ProviderError
+pub fn MockProvider::subscribe(Self, event~ : String, handler~ : (@json.Json) -> Unit) -> Subscription
 pub impl EventSource for MockProvider
 pub impl Provider for MockProvider
 
-pub struct RetryPolicy {
-  // private fields
-}
+type RetryPolicy
 pub fn RetryPolicy::default() -> Self
-pub fn RetryPolicy::new(strategy? : @async.RetryMethod, max_retry? : Int) -> Self
+pub fn RetryPolicy::new(strategy? : @async.RetryMethod, max_retry? : Int32) -> Self
 pub fn RetryPolicy::none() -> Self
 
-pub struct Subscription {
-  // private fields
-}
+type Subscription
 pub fn Subscription::new(() -> Unit) -> Self
 pub fn Subscription::unsubscribe(Self) -> Unit
 
@@ -170,9 +165,9 @@ pub fn Subscription::unsubscribe(Self) -> Unit
 
 // Traits
 pub(open) trait EventSource {
-  fn subscribe(Self, event~ : String, handler~ : (Json) -> Unit) -> Subscription
+  fn subscribe(Self, event~ : String, handler~ : (@json.Json) -> Unit) -> Subscription
 }
 
 pub(open) trait Provider {
-  async fn request(Self, method_name~ : String, params~ : Json) -> Json raise ProviderError
+  async fn request(Self, method_name~ : String, params~ : @json.Json) -> @json.Json raise ProviderError
 }

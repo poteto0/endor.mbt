@@ -11,17 +11,5 @@
 /// inspect(@codec.is_solidity_ident("Mail(address to)"), content="false")
 /// ```
 pub fn is_solidity_ident(name : String) -> Bool {
-  guard !name.is_empty() else { return false }
-  // the one rule that is not the same for every character: a digit is allowed
-  // from the second on, never as the first
-  let mut digits_allowed = false
-  for c in name {
-    let ok = c.is_ascii_alphabetic() ||
-      c == '_' ||
-      c == '$' ||
-      (digits_allowed && c.is_ascii_digit())
-    guard ok else { return false }
-    digits_allowed = true
-  }
-  true
+  name =~ re"^[A-Za-z_$][A-Za-z0-9_$]*$"
 }

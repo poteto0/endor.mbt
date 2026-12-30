@@ -135,7 +135,7 @@ test "an announcement whose fields break the EIP-6963 spelling is dropped" {
   let ok_rdns = "com.example.a"
   fn info(uuid : String, icon : String, rdns : String) {
     @browser.ProviderInfo::from_json(
-      { "uuid": uuid, "name": "Wallet A", "icon": icon, "rdns": rdns }.to_json(),
+      Json({ "uuid": uuid, "name": "Wallet A", "icon": icon, "rdns": rdns }),
     )
   }
 
@@ -211,7 +211,7 @@ async test "discover collects the announced wallets, deduped by rdns" {
 
   // the provider handed back is the announcing wallet's own object, not
   // `globalThis.ethereum` — which is not even installed here
-  let mut chain = "".to_json()
+  let mut chain = Json("")
   @async.with_task_group(_ => {
     chain = found[1].provider.request(
       method_name="eth_chainId",

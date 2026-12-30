@@ -4,7 +4,7 @@
 /// `balanceOf` for many holders is the plainest use of `@multicall`, and every
 /// element of that batch names the same function. A call that fails to encode
 /// aborts rather than being counted as a fast iteration.
-fn encode_calls(count : Int, args : Array[@abi.AbiValue]) -> Unit {
+fn encode_calls(count : Int32, args : Array[@abi.AbiValue]) -> Unit {
   for _ in 0..<count {
     ignore(@abi.encode_call(name="balanceOf", inputs=[Address], args~)) catch {
       e => abort("encode_call: \{e}")

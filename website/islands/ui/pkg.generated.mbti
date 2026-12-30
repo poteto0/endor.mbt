@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor-website-islands/ui"
 
 import {
@@ -18,7 +18,7 @@ pub fn computed(String, () -> String) -> @dom.DomNode
 
 pub fn computed_checked(String, () -> String, () -> Bool) -> @dom.DomNode
 
-pub fn decimal_of_units(@bigint.BigInt, Int) -> String
+pub fn decimal_of_units(@bigint.BigInt, Int32) -> String
 
 pub fn empty_field() -> @signals.Signal[String]
 
@@ -36,7 +36,7 @@ pub fn status_of(String) -> @signals.Signal[String]
 
 pub fn text_input(placeholder~ : String, @signals.Signal[String]) -> @dom.DomNode
 
-pub fn units_of_decimal(String, Int) -> @bigint.BigInt?
+pub fn units_of_decimal(String, Int32) -> @bigint.BigInt?
 
 // Errors
 

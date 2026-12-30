@@ -2,7 +2,7 @@
 /// One call sitting in the window: what was asked, under which id, and the
 /// answer the sender writes back into it.
 priv struct Pending {
-  id : Int
+  id : Int32
   method_name : String
   params : Json
   mut answer : Result[Json, @provider.ProviderError]?
@@ -46,9 +46,10 @@ fn Window::drop(self : Window, slot : Pending) -> Unit {
 /// Put this call in the window and wait for the answer that comes back for its
 /// id.
 ///
-/// The loop is the whole cancellation story: is my answer here, is somebody
-/// sending, am I now the sender. A sender cancelled while the window is open
-/// hands the role back and broadcasts, so nothing is stranded.
+/// The loop asks three things: is my answer here, is somebody sending, am I now
+/// the sender. A cancellation is not an error and no `catch` sees it, so what
+/// has to happen on the way out is a `defer`: the call leaves the window, and a
+/// sender hands the role back and wakes the rest, so nothing is stranded.
 async fn[T : HttpTransport] HttpProvider::send_batched(
   self : HttpProvider[T],
   window : Window,
@@ -57,8 +58,10 @@ async fn[T : HttpTransport] HttpProvider::send_batched(
 ) -> Json raise @provider.ProviderError {
   let id = self.next_id
   self.next_id = id + 1
-  let slot = Pending::{ id, method_name, params, answer: None }
+  let slot = Pending::{ id, method_name, params, answer: None, }
   window.pending.push(slot)
+  // once a batch has taken the slot this finds nothing to drop
+  errdefer window.drop(slot)
   if window.pending.length() >= window.policy.max_size() {
     window.filled.broadcast()
   }
@@ -69,31 +72,16 @@ async fn[T : HttpTransport] HttpProvider::send_batched(
       None => ()
     }
     if window.sending {
-      window.flushed.wait() catch {
-        cancelled => {
-          window.drop(slot)
-          raise @provider.Transport(
-            "the batched \{method_name} was cancelled: \{cancelled}",
-          )
-        }
-      }
+      window.flushed.wait()
     } else {
       window.sending = true
       // Whatever the send did, the role goes back and the rest are woken: one
       // of them promotes itself on the next pass.
-      let outcome = try self.flush(window) catch {
-        e => Err(e)
-      } noraise {
-        _ => Ok(())
+      defer {
+        window.sending = false
+        window.flushed.broadcast()
       }
-      window.sending = false
-      window.flushed.broadcast()
-      // A failure that never reached the slots — a cancelled window — is this
-      // call's own. One that did is already sitting in `answer`, for everyone.
-      if outcome is Err(e) && slot.answer is None {
-        window.drop(slot)
-        raise e
-      }
+      self.flush(window)
     }
   }
 }
@@ -109,14 +97,14 @@ async fn[T : HttpTransport] HttpProvider::flush(
   window : Window,
 ) -> Unit raise @provider.ProviderError {
   if window.pending.length() < window.policy.max_size() {
-    try
-      @async.with_timeout_opt(window.policy.wait(), () => window.filled.wait())
-      |> ignore
-    catch {
-      cancelled =>
-        raise @provider.Transport(
-          "the batch window was cancelled: \{cancelled}",
-        )
+    let _ = @async.with_timeout_opt(window.policy.wait(), () => {
+      // asked again in here: this runs in a task of its own, and the window can
+      // fill — and `filled` go unheard — before that task gets its turn
+      while window.pending.length() < window.policy.max_size() {
+        window.filled.wait()
+      }
+    }) catch {
+      e => raise @provider.Transport("the batch window failed: \{e}")
     }
   }
   // Nothing awaits between here and the POST, so the drain cannot be the place
@@ -130,8 +118,7 @@ async fn[T : HttpTransport] HttpProvider::flush(
   // The cancellation this delays until the answers are written lands on
   // whatever the sender awaits next, outside the window.
   @async.protect_from_cancel(() => self.deliver(batch)) catch {
-    cancelled =>
-      raise @provider.Transport("the batch sender was cancelled: \{cancelled}")
+    e => raise @provider.Transport("the batch failed: \{e}")
   }
 }
 
@@ -177,7 +164,7 @@ async fn[T : HttpTransport] HttpProvider::deliver(
 async fn[T : HttpTransport] HttpProvider::post_batch(
   self : HttpProvider[T],
   batch : Array[Pending],
-) -> Map[Int, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
+) -> Map[Int32, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
   // The bytes are frozen before the first attempt, so a retry resends them
   // rather than building them again.
   let body = Json::array(
@@ -186,13 +173,10 @@ async fn[T : HttpTransport] HttpProvider::post_batch(
     }),
   ).stringify()
   // Every call in a window is idempotent — `request` keeps the send-once ones
-  // out — so the batch as a whole is, and the label only names it in a
-  // cancellation message.
-  let parsed = @provider.retry_loop_of(
-    label="a batch of \{batch.length()} calls",
-    policy=self.retry,
-    () => self.send_batch_once(body),
-  )
+  // out — so the batch as a whole is.
+  let parsed = @provider.retry_loop_of(policy=self.retry, () => {
+    self.send_batch_once(body)
+  })
   read_answers(batch, parsed)
 }
 
@@ -205,12 +189,12 @@ async fn[T : HttpTransport] HttpProvider::post_batch(
 fn read_answers(
   batch : Array[Pending],
   parsed : Json,
-) -> Map[Int, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
+) -> Map[Int32, Result[Json, @provider.ProviderError]] raise @provider.ProviderError {
   guard parsed is Array(elements) else {
     raise @provider.MalformedResponse("batch response is not an array")
   }
   let sent = Set::from_iter(batch.iter().map(slot => slot.id))
-  let answers : Map[Int, Result[Json, @provider.ProviderError]] = Map([])
+  let answers : Map[Int32, Result[Json, @provider.ProviderError]] = Map([])
   for element in elements {
     guard element is Object(fields) else {
       raise @provider.MalformedResponse(

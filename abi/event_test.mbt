@@ -3,9 +3,9 @@
 /// the log every ERC-20 writes, and the case the tests here vary.
 fn transfer_params() -> Array[@abi.EventParam] {
   [
-    { ty: Address, indexed: true },
-    { ty: Address, indexed: true },
-    { ty: Uint(256), indexed: false },
+    { ty: Address, indexed: true, },
+    { ty: Address, indexed: true, },
+    { ty: Uint(256), indexed: false, },
   ]
 }
 
@@ -138,7 +138,7 @@ test "an indexed string comes back as the hash the topic holds" {
   let hash = @abi.event_topic("hello")
   let values = @abi.decode_log(
     name="Named",
-    params=[{ ty: String, indexed: true }, { ty: Uint(256), indexed: false }],
+    params=[{ ty: String, indexed: true, }, { ty: Uint(256), indexed: false, }],
     topics=[@abi.event_topic("Named(string,uint256)"), hash],
     data=@types.Hex::from_string("0x" + word("1")),
   )
@@ -154,7 +154,7 @@ test "decode_log reads a topic as the type it was declared" {
   inspect(
     decoded_log(
       name="Flagged",
-      params=[{ ty: Bool, indexed: true }, { ty: Int(8), indexed: true }],
+      params=[{ ty: Bool, indexed: true, }, { ty: Int(8), indexed: true, }],
       topics=[
         @abi.event_topic("Flagged(bool,int8)"),
         topic("1"),
@@ -173,7 +173,7 @@ test "a topic that is not a word is not a topic" {
   inspect(
     log_refused(
       name="Flagged",
-      params=[{ ty: Bool, indexed: true }],
+      params=[{ ty: Bool, indexed: true, }],
       // 31 bytes: a word short of a topic
       topics=[
         @abi.event_topic("Flagged(bool)"),
@@ -196,7 +196,7 @@ test "an event with nothing indexed is its data and one topic" {
   inspect(
     decoded_log(
       name="Paused",
-      params=[{ ty: Address, indexed: false }],
+      params=[{ ty: Address, indexed: false, }],
       topics=[@abi.event_topic("Paused(address)")],
       data="0x" + word("dead"),
     ),

@@ -54,9 +54,9 @@ pub async fn[P : Provider] max_priority_fee_per_gas(
 /// ```
 pub async fn[P : Provider] fee_history(
   provider : P,
-  block_count~ : Int,
-  newest_block? : @types.BlockTag = Latest,
-  reward_percentiles? : Array[Double] = [],
+  block_count~ : Int32,
+  newest_block~ : @types.BlockTag = Latest,
+  reward_percentiles~ : Array[Double] = [],
 ) -> @types.FeeHistory raise ProviderError {
   guard block_count >= 1 else {
     raise InvalidConfig(

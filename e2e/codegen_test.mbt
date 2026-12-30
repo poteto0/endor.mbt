@@ -22,7 +22,7 @@ extern "js" fn read_file(path : String) -> String =
 const ERC20_FIXTURE = "fixtures/abi/erc20.abi"
 
 ///|
-let cached_generated : Ref[@codegen.Generated?] = { val: None }
+let cached_generated : Ref[@codegen.Generated?] = { val: None, }
 
 ///|
 /// `Erc20` generated from the fixture, computed once and shared by every test
@@ -204,7 +204,7 @@ async test "the creation code the fixture embeds deploys and answers" {
     // the generated `Bytes` literal holds the fixture's own digits, paired back
     // into the `\xNN` escapes
     let digits = @anvil.answer_contract_code().digits()
-    let escaped = StringBuilder::new()
+    let escaped = StringBuilder()
     for i = 0; i < digits.length(); i = i + 2 {
       escaped.write_string("\\x")
       escaped.write_string(digits[i:i + 2].to_owned())

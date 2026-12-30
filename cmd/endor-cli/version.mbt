@@ -1,6 +1,6 @@
 ///|
 /// `endor-cli version` — say which build this is.
-fn handle_version(args : Array[String]) -> Int {
+fn handle_version(args : Array[String]) -> Int32 {
   guard args is [] else {
     return refuse(
       "endor-cli version: unexpected argument `\{args[0]}`",

@@ -5,6 +5,7 @@
 /// until it is mined — the three are absent together and present together. An
 /// enum makes that the type's own rule rather than a convention three
 /// `Option`s hope the caller knows.
+#derive(Eq, Debug)
 pub(all) enum Inclusion {
   /// Broadcast and in the mempool, not in a block yet.
   Pending
@@ -13,14 +14,17 @@ pub(all) enum Inclusion {
     block_hash~ : BlockHash,
     block_number~ : UInt64,
     /// The transaction's position in its block.
-    transaction_index~ : UInt64
+    transaction_index~ : UInt64,
   )
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for Inclusion with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Inclusion with Show::{to_string}
 
 ///|
 /// A transaction the chain already knows about, as `eth_getTransactionByHash`
@@ -32,6 +36,7 @@ pub impl Show for Inclusion with fn output(self, logger) {
 ///
 /// The authorization list is read, though: it is what a `0x04` transaction did,
 /// and nothing else in the answer says which accounts it delegated.
+#derive(Eq, Debug)
 pub(all) struct Transaction {
   hash : TxHash
   /// Whether it is still in the mempool, and where it landed if not.
@@ -62,7 +67,7 @@ pub(all) struct Transaction {
   /// The EIP-7702 delegations it carried, empty for every other type. Whose
   /// they are comes out of `SignedAuthorization::authority`, not from here.
   authorization_list : Array[SignedAuthorization]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the field list stays
@@ -70,6 +75,9 @@ pub(all) struct Transaction {
 pub impl Show for Transaction with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Transaction with Show::{to_string}
 
 ///|
 /// Decode the JSON object `eth_getTransactionByHash` answers with. A `null`

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/abi/codegen"
 
 // Values
@@ -11,11 +11,13 @@ pub fn pascal_case(String) -> String
 pub fn snake_case(String) -> String
 
 // Errors
+#derive(Eq)
 pub(all) suberror CodegenError {
   InvalidJson(String)
   InvalidAbi(String)
   InvalidName(String)
-} derive(Eq)
+}
+pub fn CodegenError::to_string(Self) -> String
 pub impl Show for CodegenError
 
 // Types and methods

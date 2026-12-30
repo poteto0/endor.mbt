@@ -83,6 +83,26 @@ policy in full — what counts as a break, and what does not — is
 
 ### Changed
 
+- **Breaking:** the SDK now needs MoonBit 1.0 (built and tested on
+  `1.0.0-rc3`) and `moonbitlang/async` 0.22. Older toolchains cannot read its
+  sources. Three things reach a caller:
+
+  - A **cancelled** call no longer raises `Transport("… was cancelled")`. Since
+    async 0.22 a cancellation is not an error and no `catch` sees it: move
+    cleanup into `defer` / `errdefer`, or ask with
+    `@async.handle_cancellation`.
+  - Trait methods are called with dot syntax only where a type says so.
+    `to_string`, `Provider::request`, `EventSource::subscribe` and the `Account`
+    methods still are. `x.equal(y)`, `x.output(logger)` and `x.to_repr()` are
+    not: write `x == y`, `Show::output(x, logger)`, `Debug::to_repr(x)`.
+  - A type you build is abstract rather than a `pub struct` with private
+    fields. Nothing that compiled against its constructor changes.
+
+  Signatures now spell `Int` as `Int32`. The two are one type.
+
+- **HTTP header names are case-insensitive.** `@endpoint.at(url, headers=…)`
+  given a `Content-Type` now replaces the SDK's own instead of sending both.
+
 - **One definition of a signature something can carry.** `Authorization::signed`
   and `UnsignedTransaction::encode_signed` / `hash` now ask the curve what they
   previously only counted bytes for: `r` and `s` have to be scalars in `[1, N)`

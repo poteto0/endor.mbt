@@ -46,8 +46,8 @@ not a refactor.
 - **Typed surface over stringly RPC.** Public functions take and return domain
   types (`Address`, `Wei`, …), never raw JSON or raw hex. `Provider::request`
   stays as the escape hatch but is not the recommended path.
-- **Requests are opaque, answers are open.** A type the caller _builds_ is a
-  `pub struct` with `priv` fields and a validating constructor, so an invalid
+- **Requests are opaque, answers are open.** A type the caller _builds_ is an
+  abstract `struct` (no `pub`) with a validating constructor, so an invalid
   value cannot be spelled. A type the caller only _reads back_ off the wire is a
   `pub(all) struct` built by its own `from_json` and nowhere else.
 - **Quantities are hex on the wire.** Encode and decode in `types/`; everything
@@ -79,6 +79,11 @@ not a refactor.
   order is irrelevant, so a refactor can go block by block.
 - Keep deprecated blocks in a `deprecated.mbt` per directory.
 - Public API blocks get a doc comment with a short usage example.
+- A `pub impl` is not callable with dot syntax on its own. One a caller should
+  reach as `value.method()` needs a `pub extend Type with Trait::{method}` next
+  to it.
+- A cancellation is not an error and no `catch` sees it, so cleanup around an
+  `async` call is a `defer` / `errdefer`.
 
 ## Tooling
 
@@ -118,7 +123,7 @@ anvil` in one terminal, `just e2e` in another). What a mock cannot prove — the
   to read a command out of.
 - `cmd/`, `examples/` and `website/islands/` are separate MoonBit modules
   (listed in `moon.work`) so their dependencies stay out of the SDK's, and
-  `moon.mod`'s `exclude` keeps them, `backend/`, `e2e/`, `docs/` and `scripts/`
+  `.moonignore` keeps them, `backend/`, `e2e/`, `docs/` and `scripts/`
   out of the published archive. Both are needed; `just release-check` asserts
   it. `cmd/` builds `native`, so it has its own `just cli-check` / `just
 cli-test`.

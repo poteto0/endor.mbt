@@ -7,8 +7,8 @@
 async fn drive(
   mock : @provider.MockProvider,
   method_name~ : String,
-  strategy? : @async.RetryMethod = Immediate,
-  max_retry? : Int = 3,
+  strategy~ : @async.RetryMethod = Immediate,
+  max_retry~ : Int32 = 3,
 ) -> @provider.ProviderError? {
   @async.with_task_group(_ => {
     try
@@ -29,7 +29,7 @@ async fn drive(
 async test "a retryable failure is tried again, and the answer that follows is the one returned" {
   let mock = @provider.MockProvider::new().on_sequence(
     method_name="eth_blockNumber",
-    answers=[Raises(Transport("connection refused")), Answers("0x2a".to_json())],
+    answers=[Raises(Transport("connection refused")), Answers(Json("0x2a"))],
   )
   assert_eq(drive(mock, method_name="eth_blockNumber"), None)
   // exactly two attempts: the loop stopped as soon as it had an answer
@@ -79,7 +79,7 @@ async test "a non-idempotent method is sent once, however retryable the failure 
 async test "a Retry-After on the failure is waited instead of the backoff" {
   let mock = @provider.MockProvider::new().on_sequence(
     method_name="eth_blockNumber",
-    answers=[Raises(busy(retry_after=0)), Answers("0x2a".to_json())],
+    answers=[Raises(busy(retry_after=0)), Answers(Json("0x2a"))],
   )
   let started = @async.now()
   assert_eq(
@@ -107,7 +107,7 @@ async test "a Retry-After past what the loop will wait ends it" {
 
 ///|
 /// A `429` from a node, with or without a `Retry-After`.
-fn busy(retry_after? : Int) -> @provider.ProviderError {
+fn busy(retry_after? : Int32) -> @provider.ProviderError {
   HttpStatus(
     code=429,
     url="https://node.example",

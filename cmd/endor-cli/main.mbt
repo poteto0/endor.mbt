@@ -12,9 +12,9 @@
 /// ```
 fn main {
   let code = run_for_args(@env.args())
-  // `@sys.exit` is a process-level jump; the happy path just returns
+  // `@env.exit` is a process-level jump; the happy path just returns
   if code != 0 {
-    @sys.exit(code)
+    @env.exit(code)
   }
 }
 
@@ -23,9 +23,9 @@ fn main {
 ///
 /// Split from `main` for the reason every entry point should be: `main` can
 /// only be observed by running a process, and this can be called from a test.
-/// Nothing below it calls `@sys.exit` either — a handler that reports failure
+/// Nothing below it calls `@env.exit` either — a handler that reports failure
 /// by returning it can be tested for having reported it.
-fn run_for_args(argv : Array[String]) -> Int {
+fn run_for_args(argv : Array[String]) -> Int32 {
   match parse_invocation(argv) {
     Run(command, args) => dispatch(command, args)
     Missing => refuse("endor-cli: no subcommand", print_usage)
@@ -36,6 +36,7 @@ fn run_for_args(argv : Array[String]) -> Int {
 
 ///|
 /// What an argument vector turned out to be asking for.
+#derive(Eq, Debug)
 enum Invocation {
   /// A subcommand, and everything after it.
   Run(String, Array[String])
@@ -43,7 +44,7 @@ enum Invocation {
   Missing
   /// An option before the subcommand that this CLI does not know.
   UnknownOption(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Work out what the argument vector is asking for, without acting on it.

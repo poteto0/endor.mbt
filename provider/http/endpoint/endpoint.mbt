@@ -13,23 +13,23 @@
 ///   @provider.chain_id(@endpoint.at(url))
 /// }
 /// ```
-pub struct Endpoint {
-  priv url : String
+struct Endpoint {
+  url : String
   /// The URL with its secrets dropped: what every message names this endpoint
   /// by. Built once, because the URL does not change and nothing above here
   /// may see the other one.
-  priv display : String
+  display : String
   /// The caller's headers with `content-type: application/json` already in
   /// them: they do not change after construction, so neither does this.
-  priv headers : Map[String, String]
-  priv timeout : Int
+  headers : @client.Headers
+  timeout : Int32
 }
 
 ///|
 /// How long one POST may take, in milliseconds, when the caller names no
 /// deadline of its own. Generous: it is there so a node that stops answering
 /// mid-request fails instead of hanging forever, not to bound a slow one.
-pub const DEFAULT_TIMEOUT_MS : Int = 30_000
+pub const DEFAULT_TIMEOUT_MS : Int32 = 30_000
 
 ///|
 /// An endpoint at `url`. `headers` are sent with every request, on top of the
@@ -41,13 +41,13 @@ pub const DEFAULT_TIMEOUT_MS : Int = 30_000
 fn Endpoint::new(
   url : String,
   headers~ : Map[String, String],
-  timeout~ : Int,
+  timeout~ : Int32,
 ) -> Endpoint {
-  let merged = { "content-type": "application/json" }
+  let merged : @client.Headers = { "content-type": "application/json" }
   for name, value in headers {
     merged[name] = value
   }
-  Endpoint::{ url, display: display_url(url), headers: merged, timeout }
+  Endpoint::{ url, display: display_url(url), headers: merged, timeout, }
 }
 
 ///|
@@ -64,8 +64,8 @@ fn Endpoint::new(
 /// ```
 pub fn at(
   url : String,
-  headers? : Map[String, String] = Map([]),
-  timeout? : Int = DEFAULT_TIMEOUT_MS,
+  headers~ : Map[String, String] = Map([]),
+  timeout~ : Int32 = DEFAULT_TIMEOUT_MS,
 ) -> @http.HttpProvider[Endpoint] raise @provider.ProviderError {
   guard validate_http_url(url) else {
     raise @provider.InvalidConfig("not an HTTP URL: \{display_url(url)}")
@@ -93,7 +93,7 @@ pub impl @http.HttpTransport for Endpoint with fn post(self, body) {
       e => Err(e)
     }
   }) catch {
-    e => raise @provider.Transport("POST \{self.display} was cancelled: \{e}")
+    e => raise @provider.Transport("POST \{self.display} failed: \{e}")
   }
   match outcome {
     Some(Ok(text)) => text
@@ -104,6 +104,9 @@ pub impl @http.HttpTransport for Endpoint with fn post(self, body) {
       )
   }
 }
+
+///|
+pub extend Endpoint with @http.HttpTransport::{post}
 
 ///|
 /// One POST, without the deadline around it.
@@ -137,14 +140,13 @@ async fn Endpoint::send(
 /// Only the delta-seconds form is read; the HTTP-date form needs a clock and is
 /// not what a rate limiter sends. Anything unreadable is `None`. How long the
 /// SDK will actually sit on a request is the retry loop's to decide.
-fn retry_after_seconds(headers : Map[String, String]) -> Int? {
-  // header names arrive lowercased, on every backend
+fn retry_after_seconds(headers : @client.Headers) -> Int32? {
   guard headers.get("retry-after") is Some(value) else { return None }
-  // `base=10` on purpose: the default reads `0x…` as hex, and a header that
+  // `radix=10` on purpose: the default reads `0x…` as hex, and a header that
   // spells anything but plain seconds is one to ignore rather than interpret.
   // A sign and `_` separators still get through, and neither makes the value
   // unusable — only a negative one does.
-  let seconds = @string.parse_int(value.trim(), base=10) catch {
+  let seconds = @string.parse_int(value.trim(), radix=10) catch {
     _ => return None
   }
   guard seconds >= 0 else { return None }

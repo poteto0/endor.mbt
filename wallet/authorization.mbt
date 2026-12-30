@@ -7,6 +7,7 @@
 /// transaction is accepted, mined and successful, and the delegation is simply
 /// dropped when the block is built. That is why this is asked for rather than
 /// worked out from whether two addresses happen to match.
+#derive(Eq, Debug)
 pub(all) enum Sponsorship {
   /// The delegating account is sending its own delegation. The transaction
   /// consumes a nonce first, so the authorization inside it is signed for the
@@ -16,7 +17,7 @@ pub(all) enum Sponsorship {
   /// own nonce, unchanged — the transaction moves the sender's nonce, not the
   /// authority's.
   Sponsored(@types.Address)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation, as the rest of the SDK
@@ -26,22 +27,29 @@ pub impl Show for Sponsorship with fn output(self, logger) {
 }
 
 ///|
+pub extend Sponsorship with Show::{to_string}
+
+///|
 /// A transaction's nonce and the nonce an authorization riding in it carries.
 ///
 /// The two are read together because they are one answer: under
 /// `SelfSponsored` the second is the first plus one, and a caller that asked
 /// for them separately would be asking the node twice for a number that moves.
+#derive(Eq, Debug)
 pub(all) struct Nonces {
   /// What to hand `prepare` as its `nonce`.
   transaction : @types.Quantity
   /// What the authorization is signed for.
   authorization : @types.Quantity
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for Nonces with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Nonces with Show::{to_string}
 
 ///|
 /// The two nonces a delegating transaction from this client needs: its own,

@@ -22,19 +22,19 @@ const KECCAK_PAD : Byte = 0x01
 /// and shift would allocate. Two `UInt` halves stay in machine words on every
 /// backend.
 priv struct Lanes {
-  lo : FixedArray[UInt]
-  hi : FixedArray[UInt]
+  lo : FixedArray[UInt32]
+  hi : FixedArray[UInt32]
 }
 
 ///|
-fn Lanes::zero(size : Int) -> Lanes {
-  { lo: FixedArray::make(size, 0U), hi: FixedArray::make(size, 0U) }
+fn Lanes::zero(size : Int32) -> Lanes {
+  { lo: FixedArray::make(size, 0U), hi: FixedArray::make(size, 0U), }
 }
 
 ///|
 /// Round constants for iota, one per round, split into the two halves the
 /// state is held in.
-let round_constants_lo : FixedArray[UInt] = [
+let round_constants_lo : FixedArray[UInt32] = [
   0x00000001, 0x00008082, 0x0000808a, 0x80008000, 0x0000808b, 0x80000001, 0x80008081,
   0x00008009, 0x0000008a, 0x00000088, 0x80008009, 0x8000000a, 0x8000808b, 0x0000008b,
   0x00008089, 0x00008003, 0x00008002, 0x00000080, 0x0000800a, 0x8000000a, 0x80008081,
@@ -42,7 +42,7 @@ let round_constants_lo : FixedArray[UInt] = [
 ]
 
 ///|
-let round_constants_hi : FixedArray[UInt] = [
+let round_constants_hi : FixedArray[UInt32] = [
   0x00000000, 0x00000000, 0x80000000, 0x80000000, 0x00000000, 0x00000000, 0x80000000,
   0x80000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x80000000,
   0x80000000, 0x80000000, 0x80000000, 0x80000000, 0x00000000, 0x80000000, 0x80000000,
@@ -51,14 +51,14 @@ let round_constants_hi : FixedArray[UInt] = [
 
 ///|
 /// Per-lane left-rotation amounts for rho, indexed like the state.
-let rho_offsets : FixedArray[Int] = [
+let rho_offsets : FixedArray[Int32] = [
   0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18,
   2, 61, 56, 14,
 ]
 
 ///|
 /// Where pi moves each lane: `A'[y][2x + 3y] = A[x][y]`.
-let pi_targets : FixedArray[Int] = FixedArray::makei(LANES, fn(i) {
+let pi_targets : FixedArray[Int32] = FixedArray::makei(LANES, fn(i) {
   let x = i % 5
   let y = i / 5
   y + 5 * ((2 * x + 3 * y) % 5)
@@ -67,7 +67,7 @@ let pi_targets : FixedArray[Int] = FixedArray::makei(LANES, fn(i) {
 ///|
 /// Low half of a 64-bit left-rotation of the lane `(lo, hi)`, `n` in `0..<64`.
 /// 0 and 32 get their own branch: a 32-bit shift by 32 is undefined.
-fn _rotl64_lo(lo : UInt, hi : UInt, n : Int) -> UInt {
+fn _rotl64_lo(lo : UInt32, hi : UInt32, n : Int32) -> UInt32 {
   if n == 0 {
     lo
   } else if n < 32 {
@@ -82,7 +82,7 @@ fn _rotl64_lo(lo : UInt, hi : UInt, n : Int) -> UInt {
 
 ///|
 /// High half of the same rotation, with the two halves swapping roles.
-fn _rotl64_hi(lo : UInt, hi : UInt, n : Int) -> UInt {
+fn _rotl64_hi(lo : UInt32, hi : UInt32, n : Int32) -> UInt32 {
   if n == 0 {
     hi
   } else if n < 32 {
@@ -96,12 +96,12 @@ fn _rotl64_hi(lo : UInt, hi : UInt, n : Int) -> UInt {
 }
 
 ///|
-fn _left_idx(x : Int, n? : Int = 1) -> Int {
+fn _left_idx(x : Int32, n~ : Int32 = 1) -> Int32 {
   (x + (5 - n)) % 5
 }
 
 ///|
-fn _right_idx(x : Int, n? : Int = 1) -> Int {
+fn _right_idx(x : Int32, n~ : Int32 = 1) -> Int32 {
   (x + n) % 5
 }
 
@@ -168,7 +168,7 @@ priv struct Keccak {
 
 ///|
 fn Keccak::new() -> Keccak {
-  { a: Lanes::zero(LANES), b: Lanes::zero(LANES), c: Lanes::zero(5) }
+  { a: Lanes::zero(LANES), b: Lanes::zero(LANES), c: Lanes::zero(5), }
 }
 
 ///|
@@ -190,7 +190,7 @@ fn Keccak::permute(self : Keccak) -> Unit {
 /// XOR one `RATE`-byte block into the state (little-endian lanes) and permute.
 /// The unchecked reads are in bounds: `from` always names the start of a whole
 /// block.
-fn Keccak::absorb(self : Keccak, block : Bytes, from : Int) -> Unit {
+fn Keccak::absorb(self : Keccak, block : Bytes, from : Int32) -> Unit {
   for lane in 0..<(RATE / 8) {
     let at = from + lane * 8
     self.a.lo[lane] = self.a.lo[lane] ^ block.unsafe_read_uint32_le(at)

@@ -1,20 +1,21 @@
 ///|
 /// A 256-bit unsigned quantity of wei (smallest ETH unit), backed by `BigInt`.
 /// Carried on the wire as a minimal `0x`-prefixed hex quantity.
-pub struct Wei {
-  priv value : BigInt
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct Wei {
+  value : BigInt
+}
 
 ///|
 /// Build a wei amount from a small non-negative integer.
-pub fn Wei::from_int(n : Int) -> Wei {
-  Wei::{ value: BigInt::from_int(n) }
+pub fn Wei::from_int(n : Int32) -> Wei {
+  Wei::{ value: BigInt::from_int(n), }
 }
 
 ///|
 /// Build a wei amount from a `BigInt`.
 pub fn Wei::from_bigint(n : BigInt) -> Wei {
-  Wei::{ value: n }
+  Wei::{ value: n, }
 }
 
 ///|
@@ -26,7 +27,7 @@ pub fn Wei::to_bigint(self : Wei) -> BigInt {
 ///|
 /// Zero wei.
 pub fn Wei::zero() -> Wei {
-  Wei::{ value: BigInt::from_int(0) }
+  Wei::{ value: BigInt::from_int(0), }
 }
 
 ///|
@@ -34,7 +35,10 @@ pub fn Wei::zero() -> Wei {
 pub fn Wei::from_hex(s : String) -> Wei raise CodecError {
   let body = strip_0x(s)
   guard body.length() > 0 else { raise InvalidHex("empty wei quantity: \{s}") }
-  Wei::{ value: BigInt::from_string(body, radix=16) }
+  let value = @string.parse_bigint(body, radix=16) catch {
+    _ => raise InvalidHex("not a hex wei quantity: \{s}")
+  }
+  Wei::{ value, }
 }
 
 ///|
@@ -56,7 +60,10 @@ pub fn Wei::to_hex(self : Wei) -> String {
 /// // six decimals is USDC and every stablecoin like it
 /// inspect(@types.Wei::from_units("1.5", decimals=6).to_bigint(), content="1500000")
 /// ```
-pub fn Wei::from_units(value : String, decimals~ : Int) -> Wei raise CodecError {
+pub fn Wei::from_units(
+  value : String,
+  decimals~ : Int32,
+) -> Wei raise CodecError {
   guard decimals >= 0 else {
     raise InvalidDecimal("a scale cannot be negative: decimals=\{decimals}")
   }
@@ -68,7 +75,10 @@ pub fn Wei::from_units(value : String, decimals~ : Int) -> Wei raise CodecError 
       "\{value} names \{frac_digits.length()} decimals, more than the \{decimals} this holds",
     )
   }
-  Wei::{ value: BigInt::from_string(digits) }
+  let value = @string.parse_bigint(digits) catch {
+    _ => raise InvalidDecimal("not a decimal amount: \{value}")
+  }
+  Wei::{ value, }
 }
 
 ///|
@@ -82,7 +92,7 @@ pub fn Wei::from_units(value : String, decimals~ : Int) -> Wei raise CodecError 
 /// let balance = @types.Wei::from_int(1500000)
 /// inspect(balance.to_units(decimals=6), content="1.5")
 /// ```
-pub fn Wei::to_units(self : Wei, decimals~ : Int) -> String {
+pub fn Wei::to_units(self : Wei, decimals~ : Int32) -> String {
   @codec.decimal_unscale(self.value.to_string()[:], decimals~)
 }
 
@@ -132,10 +142,10 @@ pub fn Wei::to_gwei(self : Wei) -> String {
 /// The two scales the chain itself fixes. A token's own `decimals` is whatever
 /// the token says — `Erc20::decimals` reads it — and is passed to `from_units`
 /// rather than named here.
-const ETHER_DECIMALS : Int = 18
+const ETHER_DECIMALS : Int32 = 18
 
 ///|
-const GWEI_DECIMALS : Int = 9
+const GWEI_DECIMALS : Int32 = 9
 
 ///|
 /// Encode as a JSON hex-quantity string.
@@ -156,3 +166,6 @@ pub fn Wei::from_json(j : Json) -> Wei raise CodecError {
 pub impl Show for Wei with fn output(self, logger) {
   logger.write_string("Wei(\{self.value})")
 }
+
+///|
+pub extend Wei with Show::{to_string}

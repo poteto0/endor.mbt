@@ -84,7 +84,7 @@ async test "request returns accounts" {
     None => fail("expected provider")
   }
 
-  let mut result = "".to_json()
+  let mut result = Json("")
   @async.with_task_group(_ => {
     result = provider.request(
       method_name="eth_requestAccounts",
@@ -107,7 +107,7 @@ async test "request returns chain id" {
     e => fail("expected provider, but \{e}")
   }
 
-  let mut result = "".to_json()
+  let mut result = Json("")
   @async.with_task_group(_ => {
     result = provider.request(method_name="eth_chainId", params=Json::array([])) catch {
       e => fail("expected success, but \{e}")
@@ -154,7 +154,7 @@ extern "js" fn emit_mock_event(event : String, payload_json : String) -> Unit =
 /// How many listeners the fake wallet currently holds for `event` — what proves
 /// `unsubscribe` really reached `removeListener` rather than only muting the
 /// MoonBit side.
-extern "js" fn mock_listener_count(event : String) -> Int =
+extern "js" fn mock_listener_count(event : String) -> Int32 =
   #| (event) => globalThis.ethereum.__listenerCount(event)
 
 ///|
@@ -268,7 +268,7 @@ extern "js" fn install_busy_ethereum() -> Unit =
   #| }
 
 ///|
-extern "js" fn busy_ethereum_calls() -> Int =
+extern "js" fn busy_ethereum_calls() -> Int32 =
   #| () => globalThis.__busyCalls
 
 ///|

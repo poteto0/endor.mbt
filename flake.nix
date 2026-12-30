@@ -30,7 +30,7 @@
     }:
     let
       # The toolchain CI installs, in the overlay's spelling: upstream's
-      # `0.10.6+80dc50f24` plus the revision of `core` that release ships with,
+      # `1.0.0-rc3+59b6157b9` plus the revision of `core` that release ships with,
       # which is the overlay's own coordinate and has no counterpart in
       # `.github/actions/setup`. `just nix-pin-check` compares everything up to
       # that last `+` against `MOONBIT_INSTALL_VERSION` there, so the two
@@ -38,11 +38,7 @@
       # (#76): a nightly release that changes `moon fmt` or `moon info` output
       # must not reach a developer before it reaches CI, or the other way
       # around.
-      moonbitVersion = "0.10.6+80dc50f24+c19f78e";
-
-      # `v0.10.6+80dc50f24+c19f78e` is not an attribute name; the overlay
-      # escapes it. See its README.
-      moonbitAttr = builtins.replaceStrings [ "." "+" ] [ "_" "-" ] "v${moonbitVersion}";
+      moonbitVersion = "1.0.0-rc3+59b6157b9+6ec65ea";
 
       # what the overlay publishes binaries for at this version. There is no
       # `aarch64-linux` MoonBit release to mirror, and the pinned version has no
@@ -82,7 +78,7 @@
               # with MOON_TOOLCHAIN_ROOT rather than MOON_HOME, so `~/.moon` stays
               # writable and `moon update` / `moon add` still work from inside the
               # shell — the registry checkout is not part of this closure.
-              pkgs.moonbit-bin.moonbit.${moonbitAttr}
+              pkgs.moonbit-bin."v${moonbitVersion}"
 
               pkgs.just
 

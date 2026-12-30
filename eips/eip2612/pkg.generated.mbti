@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/eips/eip2612"
 
 import {
@@ -14,9 +14,8 @@ pub fn domain(name~ : String, version? : String, chain_id~ : @types.ChainId, tok
 // Errors
 
 // Types and methods
-pub struct Permit {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Permit
 pub fn Permit::deadline(Self) -> @bigint.BigInt
 pub fn Permit::new(owner~ : @types.Address, spender~ : @types.Address, value~ : @bigint.BigInt, nonce~ : @bigint.BigInt, deadline~ : @bigint.BigInt) -> Self raise @types.CodecError
 pub fn Permit::nonce(Self) -> @bigint.BigInt

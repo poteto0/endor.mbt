@@ -1,6 +1,7 @@
 ///|
 /// The block a read is answered at, as accepted by the `eth_*` methods that
 /// take a block parameter: one of the named tags, or a concrete block number.
+#derive(Eq, Debug)
 pub(all) enum BlockTag {
   /// The most recent mined block — the default for every read.
   Latest
@@ -14,7 +15,7 @@ pub(all) enum BlockTag {
   Finalized
   /// A concrete block number, sent as a hex quantity.
   Number(UInt64)
-} derive(Eq, Debug)
+}
 
 ///|
 /// The wire form: a named tag, or the block number as a minimal `0x`-prefixed

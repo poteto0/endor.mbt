@@ -1,7 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/provider/http"
 
 import {
+  "moonbitlang/core/json",
   "poteto0/endor/provider",
 }
 
@@ -10,10 +11,9 @@ import {
 // Errors
 
 // Types and methods
-pub struct HttpProvider[T] {
-  // private fields
-}
+type HttpProvider[T]
 pub fn[T] HttpProvider::new(T) -> Self[T]
+pub async fn[T : HttpTransport] HttpProvider::request(Self[T], method_name~ : String, params~ : @json.Json) -> @json.Json raise @provider.ProviderError
 pub fn[T] HttpProvider::with_batch(Self[T], @provider.BatchPolicy) -> Self[T]
 pub fn[T] HttpProvider::with_retry(Self[T], @provider.RetryPolicy) -> Self[T]
 pub impl[T : HttpTransport] @provider.Provider for HttpProvider[T]

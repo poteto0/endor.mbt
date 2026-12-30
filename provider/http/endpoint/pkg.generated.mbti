@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/provider/http/endpoint"
 
 import {
@@ -7,16 +7,15 @@ import {
 }
 
 // Values
-pub const DEFAULT_TIMEOUT_MS : Int = 30_000
+pub const DEFAULT_TIMEOUT_MS : Int32 = 30_000
 
-pub fn at(String, headers? : Map[String, String], timeout? : Int) -> @http.HttpProvider[Endpoint] raise @provider.ProviderError
+pub fn at(String, headers? : Map[String, String], timeout? : Int32) -> @http.HttpProvider[Endpoint] raise @provider.ProviderError
 
 // Errors
 
 // Types and methods
-pub struct Endpoint {
-  // private fields
-}
+type Endpoint
+pub async fn Endpoint::post(Self, String) -> String raise @provider.ProviderError
 pub impl @http.HttpTransport for Endpoint
 
 // Type aliases

@@ -14,17 +14,21 @@
 ///   { ty: Uint(256), indexed: false },
 /// ]
 /// ```
+#derive(Eq, Debug)
 pub(all) struct EventParam {
   /// The declared type, exactly as it would be spelled in the signature.
   ty : AbiType
   /// `indexed` — the value is a topic rather than part of `data`.
   indexed : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for EventParam with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend EventParam with Show::{to_string}
 
 ///|
 /// An event declaration with everything reading a log needs already worked out:
@@ -58,13 +62,16 @@ pub struct Event {
   /// Just the non-indexed ones' types: the block `data` actually holds.
   in_data : Array[AbiType]
   /// How many topics after the first a log of this event must carry.
-  indexed : Int
+  indexed : Int32
 }
 
 ///|
 pub impl Show for Event with fn output(self, logger) {
   logger.write_string(self.signature)
 }
+
+///|
+pub extend Event with Show::{to_string}
 
 ///|
 /// Work out a declaration's signature, topic and parameter split, once.

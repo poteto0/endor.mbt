@@ -12,6 +12,7 @@
 ///   inspect(e, content="UserRejected")
 /// }
 /// ```
+#derive(Eq, Debug)
 pub(all) suberror ProviderError {
   /// 4001 — the user rejected the request.
   UserRejected
@@ -27,13 +28,13 @@ pub(all) suberror ProviderError {
   UnrecognizedChain
   /// Any other JSON-RPC error (EIP-1474), e.g. `-32603` internal error. This
   /// is the node or the wallet *answering*: it read the request and said no.
-  Rpc(code~ : Int, message~ : String)
+  Rpc(code~ : Int32, message~ : String)
   /// The contract refused the call: the node answered with an error carrying
   /// the ABI-encoded revert (EIP-1474 code 3, `execution reverted`).
   ///
   /// `data` is that revert, exactly as it came off the wire: what it *says*
   /// needs the ABI, which is a layer up. `code` and `message` are the node's own.
-  Reverted(code~ : Int, message~ : String, data~ : @types.Hex)
+  Reverted(code~ : Int32, message~ : String, data~ : @types.Hex)
   /// `globalThis.ethereum` is not present — no wallet extension is installed.
   NotInstalled
   /// The request never became an answer: no connection, DNS, TLS, a socket
@@ -45,7 +46,7 @@ pub(all) suberror ProviderError {
   /// or absent, and no retrying fixes those. The URL is carried — with the key a
   /// hosted URL hides already dropped, since this error is printed — because a
   /// dapp reading from several nodes needs to know which one.
-  HttpStatus(code~ : Int, url~ : String, info~ : HttpStatusInfo)
+  HttpStatus(code~ : Int32, url~ : String, info~ : HttpStatusInfo)
   /// A 2xx body that is not a JSON-RPC answer: it did not parse, it was not an
   /// object, it carried neither `result` nor `error`, or its `id` was not the
   /// one that was sent. Something between here and the node is not speaking
@@ -65,7 +66,7 @@ pub(all) suberror ProviderError {
   /// an HTTP request went unanswered past its deadline. This is what tells a
   /// timeout apart from the `None` a not-yet-mined transaction reads as.
   Timeout(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// The rest of what an answer that is not 2xx said: the parts a response may or
@@ -83,14 +84,15 @@ pub(all) suberror ProviderError {
 ///   debug_inspect(@provider.HttpStatusInfo::new().retry_after(), content="None")
 /// }
 /// ```
-pub struct HttpStatusInfo {
-  priv retry_after : Int?
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct HttpStatusInfo {
+  retry_after : Int32?
+}
 
 ///|
 /// What the response said beyond its status. Every argument is optional: an
 /// answer that said nothing else is `HttpStatusInfo::new()`.
-pub fn HttpStatusInfo::new(retry_after? : Int) -> HttpStatusInfo {
+pub fn HttpStatusInfo::new(retry_after? : Int32) -> HttpStatusInfo {
   HttpStatusInfo::{ retry_after, }
 }
 
@@ -100,7 +102,7 @@ pub fn HttpStatusInfo::new(retry_after? : Int) -> HttpStatusInfo {
 ///
 /// The retry both providers run already waits this. It is here for a caller
 /// retrying by hand, or one that would rather wait longer than the loop will.
-pub fn HttpStatusInfo::retry_after(self : HttpStatusInfo) -> Int? {
+pub fn HttpStatusInfo::retry_after(self : HttpStatusInfo) -> Int32? {
   self.retry_after
 }
 
@@ -117,6 +119,9 @@ pub impl Show for ProviderError with fn output(self, logger) {
     _ => logger.write_string(@debug.to_string(self))
   }
 }
+
+///|
+pub extend ProviderError with Show::{to_string}
 
 ///|
 /// Map an EIP-1193 / EIP-1474 numeric error code (with its message) onto a
@@ -141,7 +146,7 @@ pub impl Show for ProviderError with fn output(self, logger) {
 /// }
 /// ```
 pub fn ProviderError::from_code(
-  code : Int,
+  code : Int32,
   message : String,
   data? : Json,
 ) -> ProviderError {
@@ -163,33 +168,33 @@ pub fn ProviderError::from_code(
 ///|
 /// The EIP-1193 codes, named once: `from_code` reads them, `code` writes them
 /// back.
-const USER_REJECTED : Int = 4001
+const USER_REJECTED : Int32 = 4001
 
 ///|
-const UNAUTHORIZED : Int = 4100
+const UNAUTHORIZED : Int32 = 4100
 
 ///|
-const UNSUPPORTED_METHOD : Int = 4200
+const UNSUPPORTED_METHOD : Int32 = 4200
 
 ///|
-const DISCONNECTED : Int = 4900
+const DISCONNECTED : Int32 = 4900
 
 ///|
-const CHAIN_DISCONNECTED : Int = 4901
+const CHAIN_DISCONNECTED : Int32 = 4901
 
 ///|
-const UNRECOGNIZED_CHAIN : Int = 4902
+const UNRECOGNIZED_CHAIN : Int32 = 4902
 
 ///|
 /// EIP-1474's internal error, which is what an error object that cannot be read
 /// falls back to.
-const INTERNAL_ERROR : Int = -32603
+const INTERNAL_ERROR : Int32 = -32603
 
 ///|
 /// The EIP-1474 code a hosted RPC answers with when the caller is over its
 /// quota. It arrives inside a 200 response, which is why `HttpStatus(429)` is
 /// not the only rate limit there is.
-const RATE_LIMITED : Int = -32005
+const RATE_LIMITED : Int32 = -32005
 
 ///|
 /// The ABI-encoded revert hiding in a JSON-RPC error's `data`, if there is one.
@@ -350,7 +355,7 @@ priv enum HttpStatusKind {
 }
 
 ///|
-fn http_status_kind(code : Int) -> HttpStatusKind {
+fn http_status_kind(code : Int32) -> HttpStatusKind {
   if code == 429 {
     Busy
   } else if code == 401 || code == 403 {
@@ -373,7 +378,7 @@ fn http_status_kind(code : Int) -> HttpStatusKind {
 ///   debug_inspect(@provider.Transport("boom").code(), content="None")
 /// }
 /// ```
-pub fn ProviderError::code(self : ProviderError) -> Int? {
+pub fn ProviderError::code(self : ProviderError) -> Int32? {
   match self {
     UserRejected => Some(USER_REJECTED)
     Unauthorized => Some(UNAUTHORIZED)
@@ -395,7 +400,7 @@ pub fn ProviderError::code(self : ProviderError) -> Int? {
 ///|
 /// JSON-RPC's "method not found". A node that never implemented a method
 /// answers with this code.
-const METHOD_NOT_FOUND : Int = -32601
+const METHOD_NOT_FOUND : Int32 = -32601
 
 ///|
 /// Whether this is a node saying it does not have the method that was called:
@@ -431,7 +436,7 @@ pub fn ProviderError::is_method_not_found(self : ProviderError) -> Bool {
 /// Long enough that the first line of an HTML error page, a proxy's notice or
 /// a JSON-RPC envelope is all there; short enough that a node answering with a
 /// megabyte does not become a megabyte of log.
-pub const BODY_PREVIEW_CHARS : Int = 256
+pub const BODY_PREVIEW_CHARS : Int32 = 256
 
 ///|
 /// The head of `body`, for a message that says what came back instead of an

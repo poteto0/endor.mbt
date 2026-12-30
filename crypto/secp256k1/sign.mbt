@@ -142,9 +142,9 @@ pub fn PrivateKey::sign(
     // lower one — and taking it reflects the point across the x axis, which
     // flips the parity bit the recovery id just recorded.
     return if s > half_group_order {
-      { r, s: group_order - s, recovery_id: recovery_id ^ 1 }
+      { r, s: group_order - s, recovery_id: recovery_id ^ 1, }
     } else {
-      { r, s, recovery_id }
+      { r, s, recovery_id, }
     }
   }
 }

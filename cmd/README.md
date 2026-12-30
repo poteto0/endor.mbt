@@ -190,7 +190,7 @@ command, to explain one, and to render `endor-cli help`. So a name cannot
 dispatch without being listed, or be listed without dispatching, and `--help`
 works for a command whose author never thought about it.
 
-A subcommand is therefore a file with a `handle_<name>(args) -> Int` and a
+A subcommand is therefore a file with a `handle_<name>(args) -> Int32` and a
 `print_<name>_usage()`, plus one entry in `commands()`. Handlers print their own
 diagnostics, refuse arguments they do not take (via `refuse`), and never call
 `@sys.exit` — reporting failure by returning it is what lets `run_for_args` be

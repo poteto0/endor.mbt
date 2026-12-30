@@ -5,6 +5,7 @@
 /// anything but an anonymous event — and `data` the ABI-encoded rest; both are
 /// raw `Hex` that `@abi.decode_log` reads. `removed` is `true` when a reorg
 /// dropped the log's block.
+#derive(Eq, Debug)
 pub(all) struct Log {
   /// The contract that emitted the event.
   address : Address
@@ -22,7 +23,7 @@ pub(all) struct Log {
   log_index : UInt64
   /// `true` when a reorg took the log's block out of the chain.
   removed : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 /// Render through the derived `Debug` representation: these are decoded
@@ -30,6 +31,9 @@ pub(all) struct Log {
 pub impl Show for Log with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Log with Show::{to_string}
 
 ///|
 /// Decode the JSON object a node answers with inside a receipt's `logs`.

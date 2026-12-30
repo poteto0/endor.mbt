@@ -5,9 +5,9 @@
 /// choose. That is why the client asks the *account* what it is and never the
 /// transport: what decides how a transaction goes out is whether the account
 /// can hand over signed bytes. Reads need no account and do not come here.
-pub struct WalletClient[P, A] {
-  priv provider : P
-  priv account : A
+struct WalletClient[P, A] {
+  provider : P
+  account : A
 }
 
 ///|
@@ -23,7 +23,7 @@ pub struct WalletClient[P, A] {
 /// }
 /// ```
 pub fn[P, A] WalletClient::new(provider : P, account : A) -> WalletClient[P, A] {
-  { provider, account }
+  { provider, account, }
 }
 
 ///|
@@ -97,12 +97,12 @@ fn[T] _or_raise(result : Result[T, WalletError]) -> T raise WalletError {
 pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::prepare(
   self : WalletClient[P, A],
   to? : @types.Address,
-  value? : @types.Wei = @types.Wei::zero(),
-  data? : @types.Hex = @types.Hex::from_bytes(b""),
+  value~ : @types.Wei = @types.Wei::zero(),
+  data~ : @types.Hex = @types.Hex::from_bytes(b""),
   gas? : @types.Quantity,
   nonce? : @types.Quantity,
   fee? : @types.Fee,
-  authorization_list? : Array[@types.SignedAuthorization] = [],
+  authorization_list~ : Array[@types.SignedAuthorization] = [],
 ) -> @types.UnsignedTransaction raise WalletError {
   let from = self.address()
   guard gas is Some(_) || to is Some(_) else {
@@ -177,11 +177,11 @@ pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::prepare
     })
     (chain_id.wait(), nonce.wait(), priced.wait(), gas.wait())
   }) catch {
-    // The tasks keep their own failures, so nothing but a cancellation of the
-    // group itself gets out this way.
+    // The tasks keep their own failures and a cancellation is no error, so
+    // this answers for the type `with_task_group` declares and nothing else.
     e =>
       raise Provider(
-        @provider.Transport("preparing the transaction was cancelled: \{e}"),
+        @provider.Transport("preparing the transaction failed: \{e}"),
       )
   }
   let chain_id = _or_raise(chain_id)
@@ -278,8 +278,8 @@ pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::send_tr
 pub async fn[P : @provider.Provider, A : @account.Account] WalletClient::send(
   self : WalletClient[P, A],
   to? : @types.Address,
-  value? : @types.Wei = @types.Wei::zero(),
-  data? : @types.Hex = @types.Hex::from_bytes(b""),
+  value~ : @types.Wei = @types.Wei::zero(),
+  data~ : @types.Hex = @types.Hex::from_bytes(b""),
   gas? : @types.Quantity,
   nonce? : @types.Quantity,
   fee? : @types.Fee,

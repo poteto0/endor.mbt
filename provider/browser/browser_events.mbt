@@ -25,6 +25,9 @@ pub impl @provider.EventSource for BrowserProvider with fn subscribe(
 }
 
 ///|
+pub extend BrowserProvider with @provider.EventSource::{subscribe}
+
+///|
 /// Whether the injected wallet exposes the EIP-1193 event API
 /// (`on` / `removeListener`).
 ///

@@ -10,7 +10,7 @@ test "accounts changed decodes the payload" {
   let mock = @provider.MockProvider::new()
   let seen = []
   let _ = @provider.on_accounts_changed(mock, accounts => seen.push(accounts))
-  mock.emit(event="accountsChanged", payload=[alice, bob].to_json())
+  mock.emit(event="accountsChanged", payload=Json([alice, bob]))
   inspect(seen.length(), content="1")
   inspect(seen[0].length(), content="2")
   inspect(seen[0][0], content="0x1111111111111111111111111111111111111111")
@@ -27,7 +27,7 @@ test "chain changed decodes the hex quantity" {
   let mock = @provider.MockProvider::new()
   let seen = []
   let _ = @provider.on_chain_changed(mock, chain => seen.push(chain))
-  mock.emit(event="chainChanged", payload="0x89".to_json())
+  mock.emit(event="chainChanged", payload=Json("0x89"))
   inspect(seen.length(), content="1")
   inspect(seen[0], content="ChainId(137)")
 }
@@ -51,9 +51,9 @@ test "unsubscribe stops delivery to that handler only, in registration order" {
   let seen = []
   let kept = @provider.on_chain_changed(mock, _ => seen.push("kept"))
   let dropped = @provider.on_chain_changed(mock, _ => seen.push("dropped"))
-  mock.emit(event="chainChanged", payload="0x1".to_json())
+  mock.emit(event="chainChanged", payload=Json("0x1"))
   dropped.unsubscribe()
-  mock.emit(event="chainChanged", payload="0x1".to_json())
+  mock.emit(event="chainChanged", payload=Json("0x1"))
   debug_inspect(
     seen,
     content=(
@@ -61,7 +61,7 @@ test "unsubscribe stops delivery to that handler only, in registration order" {
     ),
   )
   kept.unsubscribe()
-  mock.emit(event="chainChanged", payload="0x1".to_json())
+  mock.emit(event="chainChanged", payload=Json("0x1"))
   inspect(seen.length(), content="3")
 }
 
@@ -74,7 +74,7 @@ test "unsubscribing twice is safe" {
   sub.unsubscribe()
   // the second call must neither fail nor remove anyone else's listener
   sub.unsubscribe()
-  mock.emit(event="chainChanged", payload="0x1".to_json())
+  mock.emit(event="chainChanged", payload=Json("0x1"))
   debug_inspect(
     seen,
     content=(
@@ -89,12 +89,12 @@ test "a malformed accounts payload is dropped" {
   let mock = @provider.MockProvider::new()
   let seen = []
   let _ = @provider.on_accounts_changed(mock, accounts => seen.push(accounts))
-  mock.emit(event="accountsChanged", payload="not an array".to_json())
-  mock.emit(event="accountsChanged", payload=["0xnot-an-address"].to_json())
+  mock.emit(event="accountsChanged", payload=Json("not an array"))
+  mock.emit(event="accountsChanged", payload=Json(["0xnot-an-address"]))
   mock.emit(event="accountsChanged", payload=Json::null())
   inspect(seen.length(), content="0")
   // still live: a bad payload drops that event, it does not cancel anything
-  mock.emit(event="accountsChanged", payload=[alice].to_json())
+  mock.emit(event="accountsChanged", payload=Json([alice]))
   inspect(seen.length(), content="1")
 }
 
@@ -103,7 +103,7 @@ test "a malformed chain payload is dropped" {
   let mock = @provider.MockProvider::new()
   let seen = []
   let _ = @provider.on_chain_changed(mock, chain => seen.push(chain))
-  mock.emit(event="chainChanged", payload="nonsense".to_json())
+  mock.emit(event="chainChanged", payload=Json("nonsense"))
   mock.emit(event="chainChanged", payload=Json::number(1))
   inspect(seen.length(), content="0")
 }
@@ -127,7 +127,7 @@ test "an event nobody subscribed to is ignored" {
   let mock = @provider.MockProvider::new()
   let seen = []
   let _ = @provider.on_chain_changed(mock, chain => seen.push(chain))
-  mock.emit(event="accountsChanged", payload=[alice].to_json())
+  mock.emit(event="accountsChanged", payload=Json([alice]))
   mock.emit(event="message", payload=Json::null())
   inspect(seen.length(), content="0")
 }

@@ -5,9 +5,9 @@
 /// It holds no key — every signature is a request over the same transport, which
 /// is why the `Account` methods are asynchronous. The address is given rather
 /// than derived, so pass one the endpoint controls.
-pub struct JsonRpcAccount[P] {
-  priv provider : P
-  priv address : @types.Address
+struct JsonRpcAccount[P] {
+  provider : P
+  address : @types.Address
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn[P] JsonRpcAccount::new(
   provider : P,
   address : @types.Address,
 ) -> JsonRpcAccount[P] {
-  { provider, address }
+  { provider, address, }
 }
 
 ///|
@@ -94,4 +94,14 @@ pub impl[P : @provider.Provider] @account.Account for JsonRpcAccount[P] with fn 
   _self : JsonRpcAccount[P],
 ) -> String {
   @account.JSON_RPC
+}
+
+///|
+pub extend JsonRpcAccount with @account.Account::{
+  sign_transaction,
+  sign_message,
+  sign_typed_data,
+  sign_authorization,
+  address,
+  account_type,
 }

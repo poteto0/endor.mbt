@@ -20,10 +20,11 @@
 ///   n
 /// }
 /// ```
-pub struct Contract {
-  priv at : @types.Address
-  priv errors : Array[ErrorDef]
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Contract {
+  at : @types.Address
+  errors : Array[ErrorDef]
+}
 
 ///|
 /// Point at a deployed contract.
@@ -33,9 +34,9 @@ pub struct Contract {
 /// a custom error still comes back, but its arguments stay encoded.
 pub fn Contract::new(
   address : @types.Address,
-  errors? : Array[ErrorDef] = [],
+  errors~ : Array[ErrorDef] = [],
 ) -> Contract {
-  Contract::{ at: address, errors }
+  Contract::{ at: address, errors, }
 }
 
 ///|
@@ -55,9 +56,9 @@ pub async fn[P : @provider.Provider] Contract::call(
   self : Contract,
   provider : P,
   name~ : String,
-  inputs? : Array[@abi.AbiType] = [],
-  args? : Array[@abi.AbiValue] = [],
-  outputs? : Array[@abi.AbiType] = [],
+  inputs~ : Array[@abi.AbiType] = [],
+  args~ : Array[@abi.AbiValue] = [],
+  outputs~ : Array[@abi.AbiType] = [],
   from? : @types.Address,
   block? : @types.BlockTag,
 ) -> Array[@abi.AbiValue] raise ContractError {
@@ -84,8 +85,8 @@ pub async fn[P : @provider.Provider] Contract::send(
   provider : P,
   from~ : @types.Address,
   name~ : String,
-  inputs? : Array[@abi.AbiType] = [],
-  args? : Array[@abi.AbiValue] = [],
+  inputs~ : Array[@abi.AbiType] = [],
+  args~ : Array[@abi.AbiValue] = [],
   value? : @types.Wei,
 ) -> @types.TxHash raise ContractError {
   let data = @abi.encode_call(name~, inputs~, args~) catch { e => raise Abi(e) }

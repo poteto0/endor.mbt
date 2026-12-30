@@ -10,7 +10,7 @@ using @element {div, type DomNode}
 /// What the demo publishes. The SDK caches nothing, so these signals are the
 /// page's own copy of what the wallet last said — and the events below are the
 /// only thing that keeps them true.
-struct View {
+priv struct View {
   status : @signals.Signal[String]
   provider_name : @signals.Signal[String]
   address : @signals.Signal[String]
@@ -137,6 +137,7 @@ fn View::render(self : View) -> DomNode {
 
 ///|
 /// What astra calls once the island is on screen.
+#export_name("hydrate")
 pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
   @element.render_to(
     el,
@@ -144,15 +145,4 @@ pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
       View::new().render(),
     ],
   )
-}
-
-///|
-/// Standalone entry point. Linking as an ES module needs a main package, and a
-/// main package needs a `main`; making it mount on `#endor-demo` is what lets
-/// the same artifact be opened in a bare HTML page while working on it, with no
-/// site build in between.
-fn main {
-  if @dom.document().getElementById("endor-demo") is Some(el) {
-    hydrate(el, @jsc.any("standalone"))
-  }
 }

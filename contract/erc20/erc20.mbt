@@ -17,9 +17,10 @@
 ///   "\{amount} \{token.symbol(p)}"
 /// }
 /// ```
-pub struct Erc20 {
-  priv contract : @contract.Contract
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Erc20 {
+  contract : @contract.Contract
+}
 
 ///|
 /// Point at a deployed token.
@@ -48,10 +49,10 @@ pub fn Erc20::new(address : @types.Address) -> Erc20 {
 /// ```
 pub fn standard_errors() -> Array[@contract.ErrorDef] {
   [
-    { name: "ERC20InvalidSender", inputs: [Address] },
-    { name: "ERC20InvalidReceiver", inputs: [Address] },
-    { name: "ERC20InvalidApprover", inputs: [Address] },
-    { name: "ERC20InvalidSpender", inputs: [Address] },
+    { name: "ERC20InvalidSender", inputs: [Address], },
+    { name: "ERC20InvalidReceiver", inputs: [Address], },
+    { name: "ERC20InvalidApprover", inputs: [Address], },
+    { name: "ERC20InvalidSpender", inputs: [Address], },
     {
       name: "ERC20InsufficientBalance",
       inputs: [Address, Uint(256), Uint(256)],
@@ -107,7 +108,7 @@ pub async fn[P : @provider.Provider] Erc20::symbol(
 pub async fn[P : @provider.Provider] Erc20::decimals(
   self : Erc20,
   provider : P,
-) -> Int raise @contract.ContractError {
+) -> Int32 raise @contract.ContractError {
   @contract.uint_answer(
     self.contract.call(provider, name="decimals", outputs=[Uint(8)]),
     what="decimals",
@@ -290,9 +291,9 @@ pub fn Erc20::decode_transfer(
   let values = @abi.decode_log(
     name="Transfer",
     params=[
-      { ty: Address, indexed: true },
-      { ty: Address, indexed: true },
-      { ty: Uint(256), indexed: false },
+      { ty: Address, indexed: true, },
+      { ty: Address, indexed: true, },
+      { ty: Uint(256), indexed: false, },
     ],
     topics=log.topics,
     data=log.data,

@@ -33,8 +33,10 @@ ES module exporting `hydrate`, which astra calls when the island comes on screen
 
 ```
 website/islands/connect/moon.pkg
-  pkgtype(kind: "executable")
-  options(link: { "js": { "exports": ["hydrate"], "format": "esm" } })
+  pkgtype(kind: "foreign_library")
+website/islands/connect/main.mbt
+  #export_name("hydrate")
+  pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit { … }
 ```
 
 A page embeds one by naming it in its front matter and placing it in the body:
@@ -133,7 +135,7 @@ The sidebar is `"sidebar": "auto"`, so nothing has to be registered.
 ## Adding a demo
 
 1. `website/islands/<name>/` with a `moon.pkg` copied from an existing one and a
-   `main.mbt` exporting `pub fn hydrate(el, _state)`.
+   `main.mbt` whose `pub fn hydrate(el, _state)` is `#export_name("hydrate")`.
 2. Reference it from a page as above, using `<name>`.
 3. Add the page to `CASES` in `smoke.mjs`. If the demo answers as you type, add
    an input and the answer it must give to `INTERACTIONS` as well — `CASES`

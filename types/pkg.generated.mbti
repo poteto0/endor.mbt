@@ -1,24 +1,28 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/types"
 
 import {
   "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "poteto0/endor/crypto/secp256k1",
 }
 
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AbiError {
   InvalidAbiType(String)
   InvalidValue(String)
   InvalidData(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn AbiError::is_retryable(Self) -> Bool
 pub fn AbiError::message(Self) -> String
+pub fn AbiError::to_string(Self) -> String
 pub impl Show for AbiError
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror CodecError {
   InvalidHex(String)
   InvalidLength(String)
@@ -26,32 +30,36 @@ pub(all) suberror CodecError {
   InvalidChecksum(String)
   InvalidDecimal(String)
   InvalidValue(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn CodecError::is_retryable(Self) -> Bool
 pub fn CodecError::message(Self) -> String
+pub fn CodecError::to_string(Self) -> String
 pub impl Show for CodecError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum AbiType {
-  Uint(Int)
-  Int(Int)
+  Uint(Int32)
+  Int(Int32)
   Address
   Bool
-  FixedBytes(Int)
+  FixedBytes(Int32)
   Bytes
   String
   Array(AbiType)
-  FixedArray(AbiType, Int)
+  FixedArray(AbiType, Int32)
   Tuple(Array[AbiType])
-} derive(Eq, @debug.Debug)
-pub fn AbiType::checked_array_size(Int) -> Int raise AbiError
-pub fn AbiType::checked_bits(Int, what~ : String) -> Int raise AbiError
-pub fn AbiType::checked_bytes_size(Int) -> Int raise AbiError
-pub fn AbiType::head_digits(Self) -> Int
+}
+pub fn AbiType::checked_array_size(Int32) -> Int32 raise AbiError
+pub fn AbiType::checked_bits(Int32, what~ : String) -> Int32 raise AbiError
+pub fn AbiType::checked_bytes_size(Int32) -> Int32 raise AbiError
+pub fn AbiType::head_digits(Self) -> Int32
 pub fn AbiType::is_dynamic(Self) -> Bool
 pub fn AbiType::name(Self) -> String raise AbiError
+pub fn AbiType::to_string(Self) -> String
 pub impl Show for AbiType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AbiValue {
   Uint(@bigint.BigInt)
   Int(@bigint.BigInt)
@@ -61,57 +69,59 @@ pub(all) enum AbiValue {
   String(String)
   Array(Array[AbiValue])
   Tuple(Array[AbiValue])
-} derive(Eq, @debug.Debug)
-pub fn AbiValue::checked_int(@bigint.BigInt, bits~ : Int) -> @bigint.BigInt raise AbiError
-pub fn AbiValue::checked_uint(@bigint.BigInt, bits~ : Int) -> @bigint.BigInt raise AbiError
+}
+pub fn AbiValue::checked_int(@bigint.BigInt, bits~ : Int32) -> @bigint.BigInt raise AbiError
+pub fn AbiValue::checked_uint(@bigint.BigInt, bits~ : Int32) -> @bigint.BigInt raise AbiError
+pub fn AbiValue::to_string(Self) -> String
 pub impl Show for AbiValue
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AccessListEstimate {
   access_list : Array[AccessListItem]
   gas_used : Quantity
   error : String?
-} derive(Eq, @debug.Debug)
-pub fn AccessListEstimate::from_json(Json) -> Self raise CodecError
+}
+pub fn AccessListEstimate::from_json(@json.Json) -> Self raise CodecError
+pub fn AccessListEstimate::to_string(Self) -> String
 pub impl Show for AccessListEstimate
 
-pub struct AccessListItem {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type AccessListItem
 pub fn AccessListItem::address(Self) -> Address
-pub fn AccessListItem::from_json(Json) -> Self raise CodecError
+pub fn AccessListItem::from_json(@json.Json) -> Self raise CodecError
 pub fn AccessListItem::new(Address, storage_keys? : Array[Hex]) -> Self raise CodecError
 pub fn AccessListItem::storage_keys(Self) -> Array[Hex]
-pub fn AccessListItem::to_json(Self) -> Json
+pub fn AccessListItem::to_json(Self) -> @json.Json
+pub fn AccessListItem::to_string(Self) -> String
 pub impl Show for AccessListItem
 
-pub struct Address {
-  // private fields
-}
-pub fn Address::array_from_json(Json) -> Array[Self] raise CodecError
+type Address
+pub fn Address::array_from_json(@json.Json) -> Array[Self] raise CodecError
 pub fn Address::digits(Self) -> String
-pub fn Address::from_json(Json) -> Self raise CodecError
+pub fn Address::from_json(@json.Json) -> Self raise CodecError
 pub fn Address::from_public_key(Bytes) -> Self raise CodecError
 pub fn Address::from_string(String) -> Self raise CodecError
 pub fn Address::recover(Bytes, @secp256k1.Signature) -> Self raise @secp256k1.CurveError
 pub fn Address::to_checksum_string(Self) -> String
-pub fn Address::to_json(Self) -> Json
+pub fn Address::to_json(Self) -> @json.Json
 pub fn Address::to_string(Self) -> String
 pub impl Eq for Address
 pub impl Show for Address
 pub impl @debug.Debug for Address
 
-pub struct Authorization {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Authorization
 pub fn Authorization::address(Self) -> Address
 pub fn Authorization::any_chain(address~ : Address, nonce~ : Quantity) -> Self
 pub fn Authorization::chain_id(Self) -> ChainId
 pub fn Authorization::new(chain_id~ : ChainId, address~ : Address, nonce~ : Quantity) -> Self raise CodecError
 pub fn Authorization::nonce(Self) -> Quantity
-pub fn Authorization::signed(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int) -> SignedAuthorization raise CodecError
+pub fn Authorization::signed(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int32) -> SignedAuthorization raise CodecError
 pub fn Authorization::signing_digest(Self) -> Bytes
+pub fn Authorization::to_string(Self) -> String
 pub impl Show for Authorization
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Block {
   number : UInt64?
   hash : BlockHash?
@@ -122,19 +132,20 @@ pub(all) struct Block {
   gas_used : Quantity
   base_fee_per_gas : Wei?
   transactions : Array[TxHash]
-} derive(Eq, @debug.Debug)
-pub fn Block::from_json(Json) -> Self raise CodecError
+}
+pub fn Block::from_json(@json.Json) -> Self raise CodecError
+pub fn Block::to_string(Self) -> String
 pub impl Show for Block
 
-pub struct BlockHash {
-  // private fields
-} derive(Eq, @debug.Debug)
-pub fn BlockHash::from_json(Json) -> Self raise CodecError
+#derive(Eq, @debug.Debug)
+type BlockHash
+pub fn BlockHash::from_json(@json.Json) -> Self raise CodecError
 pub fn BlockHash::from_string(String) -> Self raise CodecError
-pub fn BlockHash::to_json(Self) -> Json
+pub fn BlockHash::to_json(Self) -> @json.Json
 pub fn BlockHash::to_string(Self) -> String
 pub impl Show for BlockHash
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockTag {
   Latest
   Pending
@@ -142,28 +153,26 @@ pub(all) enum BlockTag {
   Safe
   Finalized
   Number(UInt64)
-} derive(Eq, @debug.Debug)
-pub fn BlockTag::from_json(Json) -> Self raise CodecError
+}
+pub fn BlockTag::from_json(@json.Json) -> Self raise CodecError
 pub fn BlockTag::from_string(String) -> Self raise CodecError
-pub fn BlockTag::to_json(Self) -> Json
+pub fn BlockTag::to_json(Self) -> @json.Json
 pub fn BlockTag::to_string(Self) -> String
 pub impl Show for BlockTag
 
-pub struct CallRequest {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CallRequest
 pub fn CallRequest::new(Address, from? : Address, data? : Hex, value? : Wei) -> Self
-pub fn CallRequest::to_json(Self) -> Json
+pub fn CallRequest::to_json(Self) -> @json.Json
 
-pub struct ChainId {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ChainId
 pub fn ChainId::amoy() -> Self
 pub fn ChainId::arbitrum() -> Self
 pub fn ChainId::base() -> Self
 pub fn ChainId::from_caip2(String) -> Self raise CodecError
 pub fn ChainId::from_hex(String) -> Self raise CodecError
-pub fn ChainId::from_json(Json) -> Self raise CodecError
+pub fn ChainId::from_json(@json.Json) -> Self raise CodecError
 pub fn ChainId::holesky() -> Self
 pub fn ChainId::mainnet() -> Self
 pub fn ChainId::new(UInt64) -> Self
@@ -172,57 +181,63 @@ pub fn ChainId::polygon() -> Self
 pub fn ChainId::sepolia() -> Self
 pub fn ChainId::to_caip2(Self) -> String
 pub fn ChainId::to_hex(Self) -> String
-pub fn ChainId::to_json(Self) -> Json
+pub fn ChainId::to_json(Self) -> @json.Json
+pub fn ChainId::to_string(Self) -> String
 pub fn ChainId::to_uint64(Self) -> UInt64
 pub impl Show for ChainId
 
-pub struct ChainParams {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ChainParams
 pub fn ChainParams::chain_id(Self) -> ChainId
 pub fn ChainParams::new(ChainId, chain_name~ : String, rpc_urls~ : Array[String], native_currency~ : NativeCurrency, block_explorer_urls? : Array[String]) -> Self
-pub fn ChainParams::to_json(Self) -> Json
+pub fn ChainParams::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fee {
   Auto
   Eip1559(max_fee_per_gas~ : Wei, max_priority_fee_per_gas~ : Wei)
   Legacy(gas_price~ : Wei)
-} derive(Eq, @debug.Debug)
+}
+pub fn Fee::to_string(Self) -> String
 pub impl Show for Fee
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FeeHistory {
   oldest_block : UInt64
   base_fee_per_gas : Array[Wei]
   gas_used_ratio : Array[Double]
   reward : Array[Array[Wei]]?
-} derive(Eq, @debug.Debug)
-pub fn FeeHistory::from_json(Json) -> Self raise CodecError
+}
+pub fn FeeHistory::from_json(@json.Json) -> Self raise CodecError
+pub fn FeeHistory::to_string(Self) -> String
 pub impl Show for FeeHistory
 
-pub struct Hex {
-  // private fields
-} derive(Eq, @debug.Debug)
-pub fn Hex::byte_length(Self) -> Int
+#derive(Eq, @debug.Debug)
+type Hex
+pub fn Hex::byte_length(Self) -> Int32
 pub fn Hex::concat(Self, Self) -> Self
 pub fn Hex::digits(Self) -> String
 pub fn Hex::digits_view(Self) -> StringView
 pub fn Hex::from_bytes(Bytes) -> Self
 pub fn Hex::from_digits(StringView) -> Self raise CodecError
-pub fn Hex::from_json(Json) -> Self raise CodecError
+pub fn Hex::from_json(@json.Json) -> Self raise CodecError
 pub fn Hex::from_string(String) -> Self raise CodecError
 pub fn Hex::from_utf8(String) -> Self
 pub fn Hex::is_empty(Self) -> Bool
 pub fn Hex::to_bytes(Self) -> Bytes
-pub fn Hex::to_json(Self) -> Json
+pub fn Hex::to_json(Self) -> @json.Json
 pub fn Hex::to_string(Self) -> String
 pub impl Show for Hex
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Inclusion {
   Pending
   Mined(block_hash~ : BlockHash, block_number~ : UInt64, transaction_index~ : UInt64)
-} derive(Eq, @debug.Debug)
+}
+pub fn Inclusion::to_string(Self) -> String
 pub impl Show for Inclusion
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Log {
   address : Address
   topics : Array[Hex]
@@ -233,57 +248,58 @@ pub(all) struct Log {
   transaction_index : UInt64
   log_index : UInt64
   removed : Bool
-} derive(Eq, @debug.Debug)
-pub fn Log::array_from_json(Json) -> Array[Self] raise CodecError
-pub fn Log::from_json(Json) -> Self raise CodecError
+}
+pub fn Log::array_from_json(@json.Json) -> Array[Self] raise CodecError
+pub fn Log::from_json(@json.Json) -> Self raise CodecError
+pub fn Log::to_string(Self) -> String
 pub impl Show for Log
 
-pub struct LogFilter {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type LogFilter
 pub fn LogFilter::at_block(BlockHash, address? : Array[Address], topics? : Array[Topic?]) -> Self
 pub fn LogFilter::range(from_block? : BlockTag, to_block? : BlockTag, address? : Array[Address], topics? : Array[Topic?]) -> Self
-pub fn LogFilter::to_json(Self) -> Json
+pub fn LogFilter::to_json(Self) -> @json.Json
 
-pub struct NativeCurrency {
-  // private fields
-} derive(Eq, @debug.Debug)
-pub fn NativeCurrency::new(name~ : String, symbol~ : String, decimals? : Int) -> Self
-pub fn NativeCurrency::to_json(Self) -> Json
+#derive(Eq, @debug.Debug)
+type NativeCurrency
+pub fn NativeCurrency::new(name~ : String, symbol~ : String, decimals? : Int32) -> Self
+pub fn NativeCurrency::to_json(Self) -> @json.Json
 
-pub struct Quantity {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Quantity
 pub fn Quantity::from_hex(String) -> Self raise CodecError
-pub fn Quantity::from_json(Json) -> Self raise CodecError
+pub fn Quantity::from_json(@json.Json) -> Self raise CodecError
 pub fn Quantity::new(UInt64) -> Self
 pub fn Quantity::to_hex(Self) -> String
-pub fn Quantity::to_json(Self) -> Json
+pub fn Quantity::to_json(Self) -> @json.Json
+pub fn Quantity::to_string(Self) -> String
 pub fn Quantity::to_uint64(Self) -> UInt64
 pub impl Show for Quantity
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReceiptStatus {
   Success
   Reverted
-} derive(Eq, @debug.Debug)
+}
+pub fn ReceiptStatus::to_string(Self) -> String
 pub impl Show for ReceiptStatus
 
-pub struct SignedAuthorization {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SignedAuthorization
 pub fn SignedAuthorization::authority(Self) -> Address raise @secp256k1.CurveError
 pub fn SignedAuthorization::authorization(Self) -> Authorization
-pub fn SignedAuthorization::from_json(Json) -> Self raise CodecError
-pub fn SignedAuthorization::to_json(Self) -> Json
+pub fn SignedAuthorization::from_json(@json.Json) -> Self raise CodecError
+pub fn SignedAuthorization::to_json(Self) -> @json.Json
+pub fn SignedAuthorization::to_string(Self) -> String
 pub impl Show for SignedAuthorization
 
-pub struct Topic {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Topic
 pub fn Topic::any_of(Array[Hex]) -> Self raise CodecError
 pub fn Topic::exactly(Hex) -> Self raise CodecError
-pub fn Topic::to_json(Self) -> Json
+pub fn Topic::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Transaction {
   hash : TxHash
   inclusion : Inclusion
@@ -297,10 +313,12 @@ pub(all) struct Transaction {
   chain_id : ChainId?
   transaction_type : UInt64?
   authorization_list : Array[SignedAuthorization]
-} derive(Eq, @debug.Debug)
-pub fn Transaction::from_json(Json) -> Self raise CodecError
+}
+pub fn Transaction::from_json(@json.Json) -> Self raise CodecError
+pub fn Transaction::to_string(Self) -> String
 pub impl Show for Transaction
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TransactionReceipt {
   transaction_hash : TxHash
   transaction_index : UInt64
@@ -314,22 +332,21 @@ pub(all) struct TransactionReceipt {
   effective_gas_price : Wei?
   status : ReceiptStatus
   logs : Array[Log]
-} derive(Eq, @debug.Debug)
-pub fn TransactionReceipt::from_json(Json) -> Self raise CodecError
+}
+pub fn TransactionReceipt::from_json(@json.Json) -> Self raise CodecError
+pub fn TransactionReceipt::to_string(Self) -> String
 pub impl Show for TransactionReceipt
 
-pub struct TransactionRequest {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type TransactionRequest
 pub fn TransactionRequest::new(Address, to? : Address, value? : Wei, data? : Hex, gas? : Quantity, nonce? : Quantity, fee? : Fee, access_list? : Array[AccessListItem], authorization_list? : Array[SignedAuthorization]) -> Self
-pub fn TransactionRequest::to_json(Self) -> Json
+pub fn TransactionRequest::to_json(Self) -> @json.Json
 
-pub struct TxHash {
-  // private fields
-} derive(Eq, @debug.Debug)
-pub fn TxHash::from_json(Json) -> Self raise CodecError
+#derive(Eq, @debug.Debug)
+type TxHash
+pub fn TxHash::from_json(@json.Json) -> Self raise CodecError
 pub fn TxHash::from_string(String) -> Self raise CodecError
-pub fn TxHash::to_json(Self) -> Json
+pub fn TxHash::to_json(Self) -> @json.Json
 pub fn TxHash::to_string(Self) -> String
 pub impl Show for TxHash
 
@@ -341,29 +358,29 @@ pub enum UnsignedTransaction {
 }
 pub fn UnsignedTransaction::eip2930(chain_id~ : ChainId, nonce~ : Quantity, gas_price~ : Wei, gas~ : Quantity, to? : Address, value? : Wei, data? : Hex, access_list? : Array[AccessListItem]) -> Self
 pub fn UnsignedTransaction::eip7702(chain_id~ : ChainId, nonce~ : Quantity, max_priority_fee_per_gas~ : Wei, max_fee_per_gas~ : Wei, gas~ : Quantity, to~ : Address, authorization_list~ : Array[SignedAuthorization], value? : Wei, data? : Hex, access_list? : Array[AccessListItem]) -> Self raise CodecError
-pub fn UnsignedTransaction::encode_signed(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int) -> Hex raise CodecError
-pub fn UnsignedTransaction::hash(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int) -> TxHash raise CodecError
+pub fn UnsignedTransaction::encode_signed(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int32) -> Hex raise CodecError
+pub fn UnsignedTransaction::hash(Self, r~ : Bytes, s~ : Bytes, y_parity~ : Int32) -> TxHash raise CodecError
 pub fn UnsignedTransaction::legacy(chain_id~ : ChainId, nonce~ : Quantity, gas_price~ : Wei, gas~ : Quantity, to? : Address, value? : Wei, data? : Hex) -> Self
 pub fn UnsignedTransaction::new(chain_id~ : ChainId, nonce~ : Quantity, max_priority_fee_per_gas~ : Wei, max_fee_per_gas~ : Wei, gas~ : Quantity, to? : Address, value? : Wei, data? : Hex, access_list? : Array[AccessListItem]) -> Self
 pub fn UnsignedTransaction::signing_digest(Self) -> Bytes
 pub fn UnsignedTransaction::to_request(Self, from~ : Address) -> TransactionRequest?
 
-pub struct Wei {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Wei
 pub fn Wei::from_bigint(@bigint.BigInt) -> Self
 pub fn Wei::from_ether(String) -> Self raise CodecError
 pub fn Wei::from_gwei(String) -> Self raise CodecError
 pub fn Wei::from_hex(String) -> Self raise CodecError
-pub fn Wei::from_int(Int) -> Self
-pub fn Wei::from_json(Json) -> Self raise CodecError
-pub fn Wei::from_units(String, decimals~ : Int) -> Self raise CodecError
+pub fn Wei::from_int(Int32) -> Self
+pub fn Wei::from_json(@json.Json) -> Self raise CodecError
+pub fn Wei::from_units(String, decimals~ : Int32) -> Self raise CodecError
 pub fn Wei::to_bigint(Self) -> @bigint.BigInt
 pub fn Wei::to_ether(Self) -> String
 pub fn Wei::to_gwei(Self) -> String
 pub fn Wei::to_hex(Self) -> String
-pub fn Wei::to_json(Self) -> Json
-pub fn Wei::to_units(Self, decimals~ : Int) -> String
+pub fn Wei::to_json(Self) -> @json.Json
+pub fn Wei::to_string(Self) -> String
+pub fn Wei::to_units(Self, decimals~ : Int32) -> String
 pub fn Wei::zero() -> Self
 pub impl Show for Wei
 

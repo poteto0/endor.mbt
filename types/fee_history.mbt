@@ -5,6 +5,7 @@
 ///
 /// The three arrays are aligned and oldest first, `oldest_block` naming their
 /// first element's height; `base_fee_per_gas` is one longer than the others.
+#derive(Eq, Debug)
 pub(all) struct FeeHistory {
   /// The height of the oldest block in the range.
   oldest_block : UInt64
@@ -24,12 +25,15 @@ pub(all) struct FeeHistory {
   /// than answering with empty lists, and that is not the same fact as an empty
   /// list would be.
   reward : Array[Array[Wei]]?
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for FeeHistory with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend FeeHistory with Show::{to_string}
 
 ///|
 /// Decode the JSON object `eth_feeHistory` answers with.

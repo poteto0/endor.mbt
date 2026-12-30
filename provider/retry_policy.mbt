@@ -1,19 +1,19 @@
 ///|
 /// How hard a provider tries again. The fields are private so that a policy
 /// which later wants jitter or a per-method rule is not a breaking change.
-pub struct RetryPolicy {
-  priv strategy : @async.RetryMethod
-  priv max_retry : Int
+struct RetryPolicy {
+  strategy : @async.RetryMethod
+  max_retry : Int32
 }
 
 ///|
 /// `max_retry` is retries *after* the first attempt: `new(max_retry=5)` is six
 /// attempts at most.
 pub fn RetryPolicy::new(
-  strategy? : @async.RetryMethod = default_strategy,
-  max_retry? : Int = DEFAULT_MAX_RETRY,
+  strategy~ : @async.RetryMethod = default_strategy,
+  max_retry~ : Int32 = DEFAULT_MAX_RETRY,
 ) -> RetryPolicy {
-  RetryPolicy::{ strategy, max_retry: max_retry.max(0) }
+  RetryPolicy::{ strategy, max_retry: max_retry.max(0), }
 }
 
 ///|
@@ -30,7 +30,7 @@ pub fn RetryPolicy::none() -> RetryPolicy {
 }
 
 ///|
-const DEFAULT_MAX_RETRY : Int = 3
+const DEFAULT_MAX_RETRY : Int32 = 3
 
 ///|
 let default_strategy : @async.RetryMethod = ExponentialDelay(

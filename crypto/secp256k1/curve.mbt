@@ -1,17 +1,11 @@
 ///|
 /// The prime the coordinate field is taken modulo: `2^256 - 2^32 - 977`.
-let field_order : @bigint.BigInt = @bigint.BigInt::from_string(
-  "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F",
-  radix=16,
-)
+let field_order : @bigint.BigInt = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2FN
 
 ///|
 /// The order of the base point: how many distinct keys the curve has. A private
 /// key is a scalar in `[1, N)`.
-let group_order : @bigint.BigInt = @bigint.BigInt::from_string(
-  "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
-  radix=16,
-)
+let group_order : @bigint.BigInt = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141N
 
 ///|
 /// Half the group order, rounded down: the line an `s` has to be under for a
@@ -33,17 +27,11 @@ fn invert_mod_n(a : @bigint.BigInt) -> @bigint.BigInt {
 
 ///|
 /// The x coordinate of the base point G.
-let base_x : @bigint.BigInt = @bigint.BigInt::from_string(
-  "79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798",
-  radix=16,
-)
+let base_x : @bigint.BigInt = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798N
 
 ///|
 /// The y coordinate of the base point G.
-let base_y : @bigint.BigInt = @bigint.BigInt::from_string(
-  "483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8",
-  radix=16,
-)
+let base_y : @bigint.BigInt = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8N
 
 ///|
 /// `7`, the `b` of `y^2 = x^3 + 7` — secp256k1's curve equation, whose `a` is
@@ -124,7 +112,7 @@ fn mul_mod(a : @bigint.BigInt, b : @bigint.BigInt) -> @bigint.BigInt {
 /// Not `a * n % field_order`: the product is under `8p`, and `%` is a full long
 /// division whose quotient is thrown away. This runs about 1800 times per
 /// scalar multiplication.
-fn scale_mod(a : @bigint.BigInt, n : Int) -> @bigint.BigInt {
+fn scale_mod(a : @bigint.BigInt, n : Int32) -> @bigint.BigInt {
   let mut total = 0N
   let mut addend = a
   let mut left = n
@@ -229,14 +217,14 @@ fn scalar_base_mult(k : @bigint.BigInt) -> (@bigint.BigInt, @bigint.BigInt) {
 /// The point at infinity, the identity of the group. Any `z = 0` is it; this
 /// is the representative everything here builds.
 fn Point::infinity() -> Point {
-  { x: 1N, y: 1N, z: 0N }
+  { x: 1N, y: 1N, z: 0N, }
 }
 
 ///|
 /// The base point G, as a Jacobian point. Affine coordinates are the `z = 1`
 /// case, so this is `(base_x, base_y)` with nothing to divide by.
 fn Point::base() -> Point {
-  { x: base_x, y: base_y, z: 1N }
+  { x: base_x, y: base_y, z: 1N, }
 }
 
 ///|

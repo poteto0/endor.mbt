@@ -13,9 +13,7 @@ async test "can get accounts" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_requestAccounts",
-      response=Json::array([
-        "0x52908400098527886E0F7030069857D2E4169EE7".to_json(),
-      ]),
+      response=Json::array([Json("0x52908400098527886E0F7030069857D2E4169EE7")]),
     )
 
     let acc = @provider.request_accounts(provider) catch {
@@ -29,8 +27,8 @@ async test "can get accounts" {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_requestAccounts",
       response=Json::array([
-        "0x52908400098527886E0F7030069857D2E4169EE7".to_json(),
-        "0x52908400098527886E0F7030069857D2E4169EE8".to_json(),
+        Json("0x52908400098527886E0F7030069857D2E4169EE7"),
+        Json("0x52908400098527886E0F7030069857D2E4169EE8"),
       ]),
     )
 
@@ -51,9 +49,7 @@ async test "require first account" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_requestAccounts",
-      response=Json::array([
-        "0x52908400098527886E0F7030069857D2E4169EE7".to_json(),
-      ]),
+      response=Json::array([Json("0x52908400098527886E0F7030069857D2E4169EE7")]),
     )
 
     let acc = @provider.require_account(provider) catch {
@@ -82,7 +78,7 @@ async test "error invalid accounts" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_requestAccounts",
-      response="0x52908400098527886E0F7030069857D2E4169EE7".to_json(),
+      response=Json("0x52908400098527886E0F7030069857D2E4169EE7"),
     )
 
     try @provider.request_accounts(provider) catch {
@@ -94,7 +90,7 @@ async test "error invalid accounts" {
 
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_requestAccounts",
-      response=Json::array(["invalid".to_json()]),
+      response=Json::array([Json("invalid")]),
     )
 
     try @provider.request_accounts(provider) catch {
@@ -113,7 +109,7 @@ async test "can get chain id" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_chainId",
-      response="0x1".to_json(),
+      response=Json("0x1"),
     )
 
     let id = @provider.chain_id(provider) catch {
@@ -124,7 +120,7 @@ async test "can get chain id" {
 
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_chainId",
-      response="0x89".to_json(),
+      response=Json("0x89"),
     )
 
     let id = @provider.chain_id(provider) catch {
@@ -158,8 +154,8 @@ async test "can get accounts without prompt" {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_accounts",
       response=Json::array([
-        "0x52908400098527886E0F7030069857D2E4169EE7".to_json(),
-        "0x52908400098527886E0F7030069857D2E4169EE8".to_json(),
+        Json("0x52908400098527886E0F7030069857D2E4169EE7"),
+        Json("0x52908400098527886E0F7030069857D2E4169EE8"),
       ]),
     )
 
@@ -180,7 +176,7 @@ async test "error invalid accounts response" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_accounts",
-      response="invalid".to_json(),
+      response=Json("invalid"),
     )
 
     try @provider.accounts(provider) catch {
@@ -192,7 +188,7 @@ async test "error invalid accounts response" {
 
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_accounts",
-      response=Json::array(["invalid".to_json()]),
+      response=Json::array([Json("invalid")]),
     )
 
     try @provider.accounts(provider) catch {
@@ -211,7 +207,7 @@ async test "can get balance" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getBalance",
-      response="0x1bc16d674ec80000".to_json(),
+      response=Json("0x1bc16d674ec80000"),
     )
     let who = test_address()
 
@@ -241,7 +237,7 @@ async test "can get balance" {
 
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getBalance",
-      response="0x0".to_json(),
+      response=Json("0x0"),
     )
 
     let wei = @provider.balance(provider, who) catch {
@@ -261,7 +257,7 @@ async test "can get balance at an explicit block" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getBalance",
-      response="0xff".to_json(),
+      response=Json("0xff"),
     )
     let who = test_address()
 
@@ -292,7 +288,7 @@ async test "error invalid balance" {
     // not a hex quantity
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getBalance",
-      response="invalid".to_json(),
+      response=Json("invalid"),
     )
 
     try @provider.balance(provider, who) catch {
@@ -342,7 +338,7 @@ async test "error invalid chain id" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_chainId",
-      response="invalid".to_json(),
+      response=Json("invalid"),
     )
 
     try @provider.chain_id(provider) catch {
@@ -359,7 +355,7 @@ async test "can get block number" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_blockNumber",
-      response="0x14f1e60".to_json(),
+      response=Json("0x14f1e60"),
     )
 
     let n = @provider.block_number(provider) catch {
@@ -382,7 +378,7 @@ async test "error invalid block number" {
     // not a hex quantity
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_blockNumber",
-      response="invalid".to_json(),
+      response=Json("invalid"),
     )
 
     try @provider.block_number(provider) catch {
@@ -413,7 +409,7 @@ async test "can get transaction count" {
     let who = test_address()
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getTransactionCount",
-      response="0x2a".to_json(),
+      response=Json("0x2a"),
     )
 
     let nonce = @provider.transaction_count(provider, who) catch {
@@ -470,7 +466,7 @@ async test "error invalid transaction count" {
     let who = test_address()
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getTransactionCount",
-      response="0x10000000000000000".to_json(),
+      response=Json("0x10000000000000000"),
     )
 
     try @provider.transaction_count(provider, who) catch {
@@ -507,7 +503,7 @@ async test "can get gas price" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_gasPrice",
-      response="0x3b9aca00".to_json(),
+      response=Json("0x3b9aca00"),
     )
 
     let price = @provider.gas_price(provider) catch {
@@ -564,7 +560,7 @@ async test "can get code" {
     let who = test_address()
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x60806040".to_json(),
+      response=Json("0x60806040"),
     )
 
     let bytecode = @provider.code(provider, who) catch {
@@ -592,7 +588,7 @@ async test "can get code" {
     // an externally owned account answers with no bytes at all
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x".to_json(),
+      response=Json("0x"),
     )
 
     let bytecode = @provider.code(provider, who, block=Number(16)) catch {
@@ -622,7 +618,7 @@ async test "error invalid code" {
     // an odd number of hex digits is not a whole number of bytes
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x608".to_json(),
+      response=Json("0x608"),
     )
 
     try @provider.code(provider, who) catch {
@@ -654,7 +650,7 @@ async test "can tell a contract from a wallet" {
     let who = test_address()
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x60806040".to_json(),
+      response=Json("0x60806040"),
     )
 
     let yes = @provider.is_contract(provider, who) catch {
@@ -665,7 +661,7 @@ async test "can tell a contract from a wallet" {
 
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x".to_json(),
+      response=Json("0x"),
     )
 
     let no = @provider.is_contract(provider, who, block=Finalized) catch {
@@ -717,7 +713,7 @@ async test "can get balance at a named block tag" {
     let who = test_address()
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getBalance",
-      response="0xff".to_json(),
+      response=Json("0xff"),
     )
 
     let wei = @provider.balance(provider, who, block=Pending) catch {
@@ -759,7 +755,9 @@ async test "can call" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_call",
-      response="0x00000000000000000000000000000000000000000000000000000000000003e8".to_json(),
+      response=Json(
+        "0x00000000000000000000000000000000000000000000000000000000000003e8",
+      ),
     )
     // every field the caller filled in, so the whole call object is pinned
     let req = @types.CallRequest::new(
@@ -843,7 +841,7 @@ async test "can call with an empty answer" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_call",
-      response="0x".to_json(),
+      response=Json("0x"),
     )
 
     let ret = @provider.call(provider, call_request()) catch {
@@ -860,7 +858,7 @@ async test "error invalid call result" {
     // an odd number of hex digits is not a whole number of bytes
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_call",
-      response="0x3e8".to_json(),
+      response=Json("0x3e8"),
     )
 
     try @provider.call(provider, call_request()) catch {
@@ -909,7 +907,7 @@ async test "can estimate gas" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_estimateGas",
-      response="0x5208".to_json(),
+      response=Json("0x5208"),
     )
     let req = call_request()
 
@@ -948,7 +946,7 @@ async test "error invalid gas estimate" {
     // a value too large for the 64 bits a gas amount fits in
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_estimateGas",
-      response="0x10000000000000000".to_json(),
+      response=Json("0x10000000000000000"),
     )
 
     try @provider.estimate_gas(provider, call_request()) catch {
@@ -998,7 +996,7 @@ async test "can send a transaction" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_sendTransaction",
-      response=TX_HASH.to_json(),
+      response=Json(TX_HASH),
     )
     let req = transaction_request()
 
@@ -1061,7 +1059,7 @@ async test "error send answered with a malformed hash" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_sendTransaction",
-      response="0xdeadbeef".to_json(),
+      response=Json("0xdeadbeef"),
     )
 
     try @provider.send_transaction(provider, transaction_request()) catch {
@@ -1189,7 +1187,7 @@ async test "storage is read at a slot and a block" {
     let word = "0x000000000000000000000000ce4a1e86a5c47cd677338f53da22a91d85e5b5b1"
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getStorageAt",
-      response=word.to_json(),
+      response=Json(word),
     )
     let slot = @types.Hex::from_string(IMPL_SLOT) catch {
       e => fail("bad test slot: \{e}")
@@ -1229,7 +1227,7 @@ async test "an unwritten slot reads as zero" {
     let zero = "0x0000000000000000000000000000000000000000000000000000000000000000"
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_getStorageAt",
-      response=zero.to_json(),
+      response=Json(zero),
     )
     let slot = @types.Hex::from_string("0x00") catch {
       e => fail("bad test slot: \{e}")
@@ -1250,7 +1248,7 @@ async test "a signed transaction is broadcast raw" {
     let raw = "0x02f8710182031184773594008504a817c80082520894"
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_sendRawTransaction",
-      response=TX_HASH.to_json(),
+      response=Json(TX_HASH),
     )
     let signed = @types.Hex::from_string(raw) catch {
       e => fail("bad test payload: \{e}")
@@ -1295,15 +1293,15 @@ async test "error a raw transaction the node rejects" {
 /// A block header as a node answers it when asked for transaction hashes.
 fn a_block() -> Json {
   {
-    "number": "0x1b4".to_json(),
-    "hash": A_BLOCK.to_json(),
-    "parentHash": A_BLOCK.to_json(),
-    "timestamp": "0x687fbc00".to_json(),
-    "miner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "gasLimit": "0x1c9c380".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "baseFeePerGas": "0x3b9aca00".to_json(),
-    "transactions": Json::array([TX_HASH.to_json()]),
+    "number": Json("0x1b4"),
+    "hash": Json(A_BLOCK),
+    "parentHash": Json(A_BLOCK),
+    "timestamp": Json("0x687fbc00"),
+    "miner": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "gasLimit": Json("0x1c9c380"),
+    "gasUsed": Json("0x5208"),
+    "baseFeePerGas": Json("0x3b9aca00"),
+    "transactions": Json::array([Json(TX_HASH)]),
   }
 }
 
@@ -1410,11 +1408,11 @@ async test "a block's transaction count is read by number and by hash" {
     let provider = @provider.MockProvider::new()
       .on(
         method_name="eth_getBlockTransactionCountByNumber",
-        response="0x2a".to_json(),
+        response=Json("0x2a"),
       )
       .on(
         method_name="eth_getBlockTransactionCountByHash",
-        response="0x1".to_json(),
+        response=Json("0x1"),
       )
     let by_number = @provider.block_transaction_count_by_number(provider) catch {
       e => fail("unexpected error \{e}")
@@ -1486,17 +1484,17 @@ fn test_tx_hash() -> @types.TxHash {
 /// A receipt mined into block `0x1b4`, as a node would answer it.
 fn a_receipt() -> Json {
   {
-    "transactionHash": TX_HASH.to_json(),
-    "transactionIndex": "0x0".to_json(),
-    "blockHash": A_BLOCK.to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
+    "transactionHash": Json(TX_HASH),
+    "transactionIndex": Json("0x0"),
+    "blockHash": Json(A_BLOCK),
+    "blockNumber": Json("0x1b4"),
+    "from": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "to": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
     "contractAddress": Json::null(),
-    "cumulativeGasUsed": "0x5208".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "effectiveGasPrice": "0x3b9aca00".to_json(),
-    "status": "0x1".to_json(),
+    "cumulativeGasUsed": Json("0x5208"),
+    "gasUsed": Json("0x5208"),
+    "effectiveGasPrice": Json("0x3b9aca00"),
+    "status": Json("0x1"),
     "logs": Json::array([]),
   }
 }
@@ -1507,18 +1505,18 @@ fn a_receipt() -> Json {
 /// block are `null`.
 fn a_pending_transaction() -> Json {
   {
-    "hash": TX_HASH.to_json(),
+    "hash": Json(TX_HASH),
     "blockHash": Json::null(),
     "blockNumber": Json::null(),
     "transactionIndex": Json::null(),
-    "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
-    "nonce": "0x7".to_json(),
-    "value": "0xde0b6b3a7640000".to_json(),
-    "input": "0x".to_json(),
-    "gas": "0x5208".to_json(),
-    "maxFeePerGas": "0x77359400".to_json(),
-    "maxPriorityFeePerGas": "0x3b9aca00".to_json(),
+    "from": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "to": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
+    "nonce": Json("0x7"),
+    "value": Json("0xde0b6b3a7640000"),
+    "input": Json("0x"),
+    "gas": Json("0x5208"),
+    "maxFeePerGas": Json("0x77359400"),
+    "maxPriorityFeePerGas": Json("0x3b9aca00"),
   }
 }
 
@@ -1687,9 +1685,9 @@ async test "further confirmations wait for the head to advance" {
         method_name="eth_blockNumber",
         // the receipt is in 0x1b4: one, then two, then the three asked for
         answers=[
-          Answers("0x1b4".to_json()),
-          Answers("0x1b5".to_json()),
-          Answers("0x1b6".to_json()),
+          Answers(Json("0x1b4")),
+          Answers(Json("0x1b5")),
+          Answers(Json("0x1b6")),
         ],
       )
     let receipt = @provider.wait_for_receipt(
@@ -1768,7 +1766,7 @@ async test "a reverted transaction still returns a receipt" {
   @async.with_task_group(_ => {
     let reverted = a_receipt()
     guard reverted is Object(fields) else { fail("expected an object") }
-    fields["status"] = "0x0".to_json()
+    fields["status"] = Json("0x0")
     let provider = @provider.MockProvider::new().on(
       method_name="eth_getTransactionReceipt",
       response=reverted,

@@ -18,9 +18,10 @@
 ///   ])
 /// }
 /// ```
-pub struct Multicall3 {
-  priv at : @types.Address
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Multicall3 {
+  at : @types.Address
+}
 
 ///|
 /// The address Multicall3 is deployed at on every major chain —
@@ -56,7 +57,7 @@ let canonical : @types.Address = @types.Address::from_string(
 /// An address is worth passing on a chain that has its own deployment, or in a
 /// test against a node where the contract was deployed by the test itself.
 pub fn Multicall3::new(address? : @types.Address) -> Multicall3 {
-  Multicall3::{ at: address.unwrap_or(default_address()) }
+  Multicall3::{ at: address.unwrap_or(default_address()), }
 }
 
 ///|
@@ -111,18 +112,19 @@ pub async fn[P : @provider.Provider] Multicall3::is_deployed(
 ///   inspect(batch.length(), content="1")
 /// }
 /// ```
-pub struct Call {
-  priv prepared : @contract.PreparedCall
-  priv allow_failure : Bool
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Call {
+  prepared : @contract.PreparedCall
+  allow_failure : Bool
+}
 
 ///|
 /// Put a prepared call into a batch.
 pub fn Call::new(
   prepared : @contract.PreparedCall,
-  allow_failure? : Bool = true,
+  allow_failure~ : Bool = true,
 ) -> Call {
-  Call::{ prepared, allow_failure }
+  Call::{ prepared, allow_failure, }
 }
 
 ///|
@@ -131,6 +133,7 @@ pub fn Call::new(
 /// `pub(all)` for the reason every answer read off the wire is. A failure is a
 /// *value* here rather than something raised, because the point of the batch is
 /// that the other elements still have answers.
+#derive(Eq)
 pub(all) enum Outcome {
   /// The call succeeded and its return data decoded as the `outputs` the
   /// prepared call declared.
@@ -140,7 +143,7 @@ pub(all) enum Outcome {
   /// succeeded and its return data could not be read as the declared types
   /// (`Abi`).
   Failed(@contract.ContractError)
-} derive(Eq)
+}
 
 ///|
 pub impl Show for Outcome with fn output(self, logger) {
@@ -152,6 +155,9 @@ pub impl Show for Outcome with fn output(self, logger) {
     Failed(e) => logger.write_string("Failed(\{e})")
   }
 }
+
+///|
+pub extend Outcome with Show::{to_string}
 
 ///|
 /// The values, or the failure raised.

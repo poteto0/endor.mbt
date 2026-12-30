@@ -15,7 +15,7 @@ pub enum UnsignedTransaction {
     to~ : Address?,
     value~ : Wei,
     data~ : Hex,
-    access_list~ : AccessList
+    access_list~ : AccessList,
   )
   /// EIP-2930. An access list priced the pre-London way: a flat `gas_price`,
   /// not a cap and a tip.
@@ -27,7 +27,7 @@ pub enum UnsignedTransaction {
     to~ : Address?,
     value~ : Wei,
     data~ : Hex,
-    access_list~ : AccessList
+    access_list~ : AccessList,
   )
   /// The pre-EIP-2718 form, for a chain with no EIP-1559 market.
   Legacy(
@@ -37,7 +37,7 @@ pub enum UnsignedTransaction {
     gas~ : Quantity,
     to~ : Address?,
     value~ : Wei,
-    data~ : Hex
+    data~ : Hex,
   )
   /// EIP-7702. `to` is not optional: a delegating transaction creates nothing.
   Eip7702(
@@ -50,7 +50,7 @@ pub enum UnsignedTransaction {
     value~ : Wei,
     data~ : Hex,
     access_list~ : AccessList,
-    authorization_list~ : Array[SignedAuthorization]
+    authorization_list~ : Array[SignedAuthorization],
   )
 }
 
@@ -80,9 +80,9 @@ pub fn UnsignedTransaction::new(
   max_fee_per_gas~ : Wei,
   gas~ : Quantity,
   to? : Address,
-  value? : Wei = Wei::zero(),
-  data? : Hex = Hex::from_bytes(b""),
-  access_list? : AccessList = [],
+  value~ : Wei = Wei::zero(),
+  data~ : Hex = Hex::from_bytes(b""),
+  access_list~ : AccessList = [],
 ) -> UnsignedTransaction {
   Eip1559(
     chain_id~,
@@ -131,9 +131,9 @@ pub fn UnsignedTransaction::eip2930(
   gas_price~ : Wei,
   gas~ : Quantity,
   to? : Address,
-  value? : Wei = Wei::zero(),
-  data? : Hex = Hex::from_bytes(b""),
-  access_list? : AccessList = [],
+  value~ : Wei = Wei::zero(),
+  data~ : Hex = Hex::from_bytes(b""),
+  access_list~ : AccessList = [],
 ) -> UnsignedTransaction {
   Eip2930(
     chain_id~,
@@ -171,8 +171,8 @@ pub fn UnsignedTransaction::legacy(
   gas_price~ : Wei,
   gas~ : Quantity,
   to? : Address,
-  value? : Wei = Wei::zero(),
-  data? : Hex = Hex::from_bytes(b""),
+  value~ : Wei = Wei::zero(),
+  data~ : Hex = Hex::from_bytes(b""),
 ) -> UnsignedTransaction {
   Legacy(chain_id~, nonce~, gas_price~, gas~, to~, value~, data~)
 }
@@ -221,9 +221,9 @@ pub fn UnsignedTransaction::eip7702(
   gas~ : Quantity,
   to~ : Address,
   authorization_list~ : Array[SignedAuthorization],
-  value? : Wei = Wei::zero(),
-  data? : Hex = Hex::from_bytes(b""),
-  access_list? : AccessList = [],
+  value~ : Wei = Wei::zero(),
+  data~ : Hex = Hex::from_bytes(b""),
+  access_list~ : AccessList = [],
 ) -> UnsignedTransaction raise CodecError {
   guard authorization_list.length() > 0 else {
     raise InvalidValue("a 7702 transaction needs at least one authorization")
@@ -271,7 +271,7 @@ fn UnsignedTransaction::fields(self : UnsignedTransaction) -> Array[@rlp.Item] {
       to~,
       value~,
       data~,
-      access_list~
+      access_list~,
     ) =>
       typed_fields(
         chain_id~,
@@ -291,7 +291,7 @@ fn UnsignedTransaction::fields(self : UnsignedTransaction) -> Array[@rlp.Item] {
       to~,
       value~,
       data~,
-      access_list~
+      access_list~,
     ) =>
       typed_fields(
         chain_id~,
@@ -313,7 +313,7 @@ fn UnsignedTransaction::fields(self : UnsignedTransaction) -> Array[@rlp.Item] {
       value~,
       data~,
       access_list~,
-      authorization_list~
+      authorization_list~,
     ) => {
       let fields = typed_fields(
         chain_id~,
@@ -371,7 +371,7 @@ fn UnsignedTransaction::signed_fields(
   self : UnsignedTransaction,
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> Array[@rlp.Item] {
   let v = match self {
     Eip1559(_) | Eip2930(_) | Eip7702(_) => y_parity.to_uint64()
@@ -563,7 +563,7 @@ pub fn UnsignedTransaction::encode_signed(
   self : UnsignedTransaction,
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> Hex raise CodecError {
   Hex::from_bytes(self.signed_bytes(r~, s~, y_parity~))
 }
@@ -575,7 +575,7 @@ fn UnsignedTransaction::signed_bytes(
   self : UnsignedTransaction,
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> Bytes raise CodecError {
   check_signature(r~, s~, y_parity~)
   envelope(self.type_byte(), self.signed_fields(r~, s~, y_parity~))
@@ -588,7 +588,7 @@ pub fn UnsignedTransaction::hash(
   self : UnsignedTransaction,
   r~ : Bytes,
   s~ : Bytes,
-  y_parity~ : Int,
+  y_parity~ : Int32,
 ) -> TxHash raise CodecError {
   TxHash::from_string(
     "0x" +

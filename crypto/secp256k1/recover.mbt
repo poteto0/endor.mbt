@@ -41,7 +41,7 @@ pub fn Signature::recover(
   } else {
     field_order - root
   }
-  let point = Point::{ x, y, z: 1N }
+  let point = Point::{ x, y, z: 1N, }
   let r_inv = invert_mod_n(self.r)
   // `-z / r` and `s / r`: the same two coefficients verification would build,
   // read the other way round. `digest_scalar` already reduced `z`, so the
@@ -58,7 +58,7 @@ pub fn Signature::recover(
     Point::infinity()
   } else {
     let (bx, by) = scalar_base_mult(u1)
-    Point::{ x: bx, y: by, z: 1N }
+    Point::{ x: bx, y: by, z: 1N, }
   }
   let recovered = base_term.add(scalar_mult(point, u2))
   guard !recovered.is_infinity() else {

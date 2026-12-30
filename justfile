@@ -55,9 +55,12 @@ fmt:
 fmt-check:
   @moon fmt --check
 
+# `wasm-gc` as well: the docs promise that everything above a transport builds
+# there, and `moonbitlang/async` types some of its API differently on it
 [group("ci")]
 check:
   @moon check --target {{target}}
+  @moon check --target wasm-gc --no-mbti
 
 [group("ci")]
 build:
@@ -72,9 +75,9 @@ info:
 info-check: info
   @git diff --exit-code -- '*.mbti' || { echo "error: .mbti is stale — run \`just info\` and commit the diff"; exit 1; }
 
-# what `moon publish` would upload. An allowlist, not a denylist: the exclude
-# list in `moon.mod` is hand-maintained, so a new directory has to fail *closed*
-# — `backend/` and `e2e/` install a fake wallet over `globalThis.ethereum` and a
+# what `moon publish` would upload. An allowlist, not a denylist:
+# `.moonignore` is hand-maintained, so a new directory has to fail *closed* —
+# `backend/` and `e2e/` install a fake wallet over `globalThis.ethereum` and a
 # mooncakes release cannot be taken back. Runs on every commit, since it needs
 # no node and a release gate is too late to learn this.
 [group("ci")]
@@ -91,7 +94,7 @@ archive-check:
   [ -z "$extra" ] || {
     echo "error: the published archive would ship, beyond the SDK itself:"
     echo "$extra" | sed 's/^/  /'
-    echo "add it to \`exclude\` in moon.mod, or to \`ships\` here if it is meant to ship"
+    echo "add it to .moonignore, or to \`ships\` here if it is meant to ship"
     exit 1
   }
   echo "ok: the archive ships only the SDK packages"
@@ -108,7 +111,7 @@ cli-check:
 # which is the part that has to hold — the CLI links it — but the SDK's *tests*
 # are written for the target it pins, and `just unit-test` runs them there.
 # Letting them run here instead turns every `js`-only corner of `moonbitlang/
-# core` (`BigInt::from_string` on a `0x` literal, say) into a CLI failure about
+# core` into a CLI failure about
 # a package the CLI never calls.
 alias cli-ut := cli-test
 [group("ci")]
@@ -176,7 +179,7 @@ docs-build: docs-islands
   }
 
 # the check neither `docs-check` nor `docs-islands` can make: that the built
-# demos are ones a browser hydrates. A wrong `link` format, an island renamed
+# demos are ones a browser hydrates. A wrong `pkgtype`, an island renamed
 # out from under its `<Island name=…>`, a missing stylesheet — each of those
 # fails silently, leaving a page that renders with the demo simply absent.
 # Drives no wallet: there is none in a headless browser, and every demo is
@@ -323,7 +326,7 @@ nix-fmt:
 nix-pin-check:
   #!/usr/bin/env bash
   set -euo pipefail
-  # `0.10.6+80dc50f24+c19f78e` — upstream's version, then the `core` revision
+  # `1.0.0-rc3+59b6157b9+6ec65ea` — upstream's version, then the `core` revision
   # the overlay pairs with it, which exists only there
   flake=$(sed -n 's/^ *moonbitVersion = "\(.*\)";$/\1/p' flake.nix)
   ci=$(sed -n 's/^ *MOONBIT_INSTALL_VERSION: *//p' .github/actions/setup/action.yml)

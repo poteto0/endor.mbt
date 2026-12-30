@@ -8,7 +8,7 @@
 ///
 /// ```mbt check
 /// test "doc: sign an approval" {
-///   let permit = Permit::new(
+///   let permit = @eip2612.Permit::new(
 ///     owner=@types.Address::from_string("0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826"),
 ///     spender=@types.Address::from_string("0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"),
 ///     value=1000000,
@@ -16,7 +16,7 @@
 ///     deadline=2000000000,
 ///   )
 ///   let document = permit.typed_data(
-///     domain(
+///     @eip2612.domain(
 ///       name="USD Coin",
 ///       version="2",
 ///       chain_id=@types.ChainId::mainnet(),
@@ -36,13 +36,14 @@
 /// The three numbers are `BigInt` because that is what `uint256` is — `value`
 /// is in the token's own smallest unit, exactly as `@erc20.Erc20`'s amounts
 /// are, and `deadline` is seconds since the epoch.
-pub struct Permit {
-  priv owner : @types.Address
-  priv spender : @types.Address
-  priv value : BigInt
-  priv nonce : BigInt
-  priv deadline : BigInt
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+struct Permit {
+  owner : @types.Address
+  spender : @types.Address
+  value : BigInt
+  nonce : BigInt
+  deadline : BigInt
+}
 
 ///|
 /// Describe an approval.
@@ -61,7 +62,7 @@ pub fn Permit::new(
   check_uint256(value, what="value")
   check_uint256(nonce, what="nonce")
   check_uint256(deadline, what="deadline")
-  Permit::{ owner, spender, value, nonce, deadline }
+  Permit::{ owner, spender, value, nonce, deadline, }
 }
 
 ///|
@@ -102,9 +103,9 @@ fn Permit::to_json(self : Permit) -> Json {
   {
     "owner": self.owner.to_json(),
     "spender": self.spender.to_json(),
-    "value": self.value.to_string().to_json(),
-    "nonce": self.nonce.to_string().to_json(),
-    "deadline": self.deadline.to_string().to_json(),
+    "value": Json(self.value.to_string()),
+    "nonce": Json(self.nonce.to_string()),
+    "deadline": Json(self.deadline.to_string()),
   }
 }
 
@@ -147,7 +148,7 @@ pub fn Permit::typed_data(
 /// `DOMAIN_SEPARATOR()` is how you find out which you are holding.
 pub fn domain(
   name~ : String,
-  version? : String = "1",
+  version~ : String = "1",
   chain_id~ : @types.ChainId,
   token~ : @types.Address,
 ) -> @eip712.TypedDataDomain raise @types.CodecError {

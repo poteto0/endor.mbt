@@ -32,7 +32,7 @@ fn results(entries : Array[(Bool, @types.Hex)]) -> Json {
   let encoded = @abi.encode([Array(Tuple([Bool, Bytes]))], [Array(values)]) catch {
     e => abort("bad test results: \{e}")
   }
-  encoded.to_string().to_json()
+  Json(encoded.to_string())
 }
 
 ///|
@@ -59,7 +59,7 @@ fn revert_data(
 ///|
 /// `error InsufficientBalance(uint256 have, uint256 want)`.
 fn insufficient_balance() -> @contract.ErrorDef {
-  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)] }
+  { name: "InsufficientBalance", inputs: [Uint(256), Uint(256)], }
 }
 
 ///|
@@ -215,12 +215,12 @@ async test "is_deployed answers on the code at the address" {
   @async.with_task_group(_ => {
     let there = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x6080604052".to_json(),
+      response=Json("0x6080604052"),
     )
     inspect(@multicall.Multicall3::new().is_deployed(there), content="true")
     let nowhere = @provider.MockProvider::new().on(
       method_name="eth_getCode",
-      response="0x".to_json(),
+      response=Json("0x"),
     )
     inspect(@multicall.Multicall3::new().is_deployed(nowhere), content="false")
   })

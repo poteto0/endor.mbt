@@ -58,8 +58,7 @@ test "published signatures recover their published keys" {
       KEY_LAST,
     ),
   ]
-  for vector in vectors {
-    let (signature_digits, digest_digits, key_digits) = vector
+  for (signature_digits, digest_digits, key_digits) in vectors {
     assert_eq(
       recovered(signature_digits, digest_digits),
       public_key_of(key_digits),
@@ -141,7 +140,7 @@ test "a wrong recovery id never recovers the signer" {
 fn refuses(
   digits : String,
   expected : @secp256k1.CurveError,
-  v_offset? : Int = 0,
+  v_offset~ : Int32 = 0,
 ) -> Unit raise {
   raises(digits, expected, () => {
     @secp256k1.Signature::from_bytes(@codec.bytes_of_digits(digits), v_offset~)
@@ -237,8 +236,7 @@ test "a signature that names no point recovers nothing" {
       @secp256k1.InvalidSignature("r + N is past the field order"),
     ),
   ]
-  for row in rows {
-    let (signature_digits, expected) = row
+  for (signature_digits, expected) in rows {
     let signature = @secp256k1.Signature::from_bytes(
       @codec.bytes_of_digits(signature_digits),
     )
@@ -254,12 +252,7 @@ test "a signature that names no point recovers nothing" {
 test "recovering against a digest that is not 32 bytes is refused" {
   let key = @secp256k1.PrivateKey::from_bytes(@codec.bytes_of_digits(TEST_PRIV))
   let signature = key.sign(@codec.bytes_of_digits(FOO_DIGEST))
-  for
-    wrong in [
-      Bytes::new(0),
-      @codec.bytes_of_digits("01"),
-      Bytes::make(33, b'\x01'),
-    ] {
+  for wrong in [b"", @codec.bytes_of_digits("01"), Bytes::make(33, b'\x01')] {
     raises("\{wrong}", @secp256k1.InvalidLength("digest must be 256 bits"), () => {
       signature.recover(wrong) |> ignore
     })

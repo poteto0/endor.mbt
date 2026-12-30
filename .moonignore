@@ -1,0 +1,31 @@
+# What `moon package` leaves out of the published archive.
+#
+# `examples/`, `cmd/` and `website/` matter most: each holds a nested module
+# whose dependencies the SDK does not have. Being a separate module keeps those
+# out of *this* module's graph; being listed here keeps the files out of the
+# *archive*, which is filled from the directory tree. Both are needed.
+# `backend/anvil` installs a fake wallet over `globalThis.ethereum`, which a
+# wallet SDK must never hand a consumer. `just archive-check` asserts all of it.
+/examples/
+/cmd/
+/website/
+/e2e/
+/backend/
+/fixtures/
+/docs/
+/scripts/
+/moon.work
+/justfile
+/flake.nix
+/flake.lock
+/treefmt.nix
+/AGENTS.md
+
+# This file replaces `.gitignore` here rather than adding to it, so the build
+# output git ignores has to be repeated. Dotfiles are left out by default.
+target
+_coverage/
+result
+result-*
+_codegen_check/
+_docs_check/

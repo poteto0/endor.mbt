@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
   "poteto0/endor/abi",
   "poteto0/endor/contract",

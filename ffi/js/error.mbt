@@ -2,14 +2,15 @@
 /// What the FFI boundary itself reports, before anything decides which
 /// `ProviderError` it is — that mapping is `provider/error.mbt`'s, where it is
 /// testable.
+#derive(Eq, Debug)
 pub(all) suberror JsError {
   /// The `{ok}` / `{err}` envelope `request` promises came back as something
   /// else: not JSON, not an object, or carrying neither member.
   InvalidEnvelope(String)
   /// The wallet rejected the call: its `code` and `message`, and whatever it
   /// hung off `data` — the ABI-encoded revert, for a call a contract refused.
-  RemoteError(Int, String, Json)
-} derive(Eq, Debug)
+  RemoteError(Int32, String, Json)
+}
 
 ///|
 /// Render through the derived `Debug` representation, so the variant list stays
@@ -17,3 +18,6 @@ pub(all) suberror JsError {
 pub impl Show for JsError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend JsError with Show::{to_string}

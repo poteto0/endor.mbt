@@ -8,20 +8,20 @@
 using @element {div, type DomNode}
 
 ///|
-struct View {
+priv struct View {
   amount : @signals.Signal[String]
   decimals : @signals.Signal[String]
 }
 
 ///|
 fn View::new() -> View {
-  { amount: @ui.input_of("0.015"), decimals: @ui.input_of("18") }
+  { amount: @ui.input_of("0.015"), decimals: @ui.input_of("18"), }
 }
 
 ///|
 /// How many decimal places the currency carries. 18 for ether, 6 for USDC, and
 /// whatever `Erc20::decimals` answered for anything else.
-fn View::places(self : View) -> Int? {
+fn View::places(self : View) -> Int32? {
   let typed = self.decimals.get().trim()
   guard typed != "" else { return None }
   for c in typed {
@@ -86,6 +86,7 @@ fn View::render(self : View) -> DomNode {
 }
 
 ///|
+#export_name("hydrate")
 pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
   @element.render_to(
     el,
@@ -93,12 +94,4 @@ pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
       View::new().render(),
     ],
   )
-}
-
-///|
-/// Standalone entry point — see `connect/main.mbt`.
-fn main {
-  if @dom.document().getElementById("endor-demo") is Some(el) {
-    hydrate(el, @jsc.any("standalone"))
-  }
 }

@@ -329,7 +329,7 @@ async fn WalletView::switch_to(self : WalletView, chain : Chain) -> Unit {
 /// `Wei::from_units` raises: an amount finer than the currency carries is
 /// refused rather than rounded. What is added here is the option — a form
 /// re-parses on every keystroke, and a half-typed amount is not worth a `try`.
-fn units_of_decimal(amount : String, decimals : Int) -> BigInt? {
+fn units_of_decimal(amount : String, decimals : Int32) -> BigInt? {
   Some(@endor.Wei::from_units(amount.trim().to_owned(), decimals~).to_bigint()) catch {
     _ => None
   }
@@ -416,7 +416,7 @@ async fn connected() -> (@browser.BrowserProvider, @endor.Address)? raise @contr
 /// Render `units` of a currency with `decimals` decimal places back as a
 /// human-readable amount — the inverse of `units_of_decimal`, and
 /// `Wei::to_units` underneath.
-fn decimal_of_units(units : BigInt, decimals : Int) -> String {
+fn decimal_of_units(units : BigInt, decimals : Int32) -> String {
   @endor.Wei::from_bigint(units).to_units(decimals~)
 }
 
@@ -439,7 +439,7 @@ struct TokenView {
   /// The token last loaded and the decimals its amounts are scaled by. Held
   /// because every later action needs both, and re-reading `decimals()` before
   /// each one would be a round trip to say what cannot change.
-  mut loaded : (@erc20.Erc20, Int)?
+  mut loaded : (@erc20.Erc20, Int32)?
 }
 
 ///|
@@ -462,7 +462,7 @@ async fn TokenView::show_balance(
   self : TokenView,
   wallet : @browser.BrowserProvider,
   token : @erc20.Erc20,
-  decimals : Int,
+  decimals : Int32,
   who : @endor.Address,
 ) -> Unit raise @contract.ContractError {
   self.balance.set(decimal_of_units(token.balance_of(wallet, who), decimals))

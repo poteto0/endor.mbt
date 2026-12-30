@@ -12,7 +12,7 @@ fn transfer_topics() -> Array[@types.Hex] {
 
 ///|
 /// `count` logs, built outside the timed closure so only decoding is measured.
-fn create_logs(count : Int) -> Array[Array[@types.Hex]] {
+fn create_logs(count : Int32) -> Array[Array[@types.Hex]] {
   Array::makei(count, _ => transfer_topics())
 }
 

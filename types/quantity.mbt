@@ -6,7 +6,7 @@ fn parse_quantity(s : String, what~ : String) -> UInt64 raise CodecError {
   let body = strip_0x(s)
   guard body.length() > 0 else { raise InvalidHex("empty \{what}: \{s}") }
   // `strip_0x` rejected non-hex digits already: what is left is overflow
-  @string.parse_uint64(body, base=16) catch {
+  @string.parse_uint64(body, radix=16) catch {
     _ => raise InvalidLength("\{what} exceeds 64 bits: \{s}")
   }
 }
@@ -23,9 +23,10 @@ fn format_quantity(value : UInt64) -> String {
 /// through this one type.
 ///
 /// Values larger than 64 bits are out of range here; use `Wei` for those.
-pub struct Quantity {
-  priv value : UInt64
-} derive(Eq, Debug)
+#derive(Eq, Debug)
+struct Quantity {
+  value : UInt64
+}
 
 ///|
 /// Build a quantity from a raw numeric value.
@@ -42,7 +43,7 @@ pub fn Quantity::to_uint64(self : Quantity) -> UInt64 {
 ///|
 /// Parse a `0x`-prefixed hex quantity.
 pub fn Quantity::from_hex(s : String) -> Quantity raise CodecError {
-  Quantity::{ value: parse_quantity(s, what="quantity") }
+  Quantity::{ value: parse_quantity(s, what="quantity"), }
 }
 
 ///|
@@ -70,3 +71,6 @@ pub fn Quantity::from_json(j : Json) -> Quantity raise CodecError {
 pub impl Show for Quantity with fn output(self, logger) {
   logger.write_string("Quantity(\{self.value})")
 }
+
+///|
+pub extend Quantity with Show::{to_string}

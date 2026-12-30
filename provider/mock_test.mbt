@@ -3,7 +3,7 @@ async test "mock provider returns canned response" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_chainId",
-      response="0x1".to_json(),
+      response=Json("0x1"),
     )
 
     let result = provider.request(
@@ -69,7 +69,7 @@ async test "mock provider returns registered error" {
 async test "mock provider records calls in order" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new()
-      .on(method_name="eth_chainId", response="0x1".to_json())
+      .on(method_name="eth_chainId", response=Json("0x1"))
       .on(method_name="eth_accounts", response=Json::array([]))
 
     let _ = provider.request(method_name="eth_chainId", params=Json::array([])) catch {
@@ -97,7 +97,7 @@ async test "mock provider returns last call" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_chainId",
-      response="0x1".to_json(),
+      response=Json("0x1"),
     )
 
     let before = provider.last_call()

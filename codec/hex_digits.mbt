@@ -12,7 +12,7 @@ let byte_digits : FixedArray[String] = FixedArray::makei(256, n => {
 /// came from a validated `@types.Hex` or from an encoder that only writes
 /// digits, so a non-hex character cannot occur, and raising for it would put an
 /// impossible error case in every caller's signature.
-pub fn nibble(c : Char) -> Int {
+pub fn nibble(c : Char) -> Int32 {
   nibble_of_code(c.to_int())
 }
 
@@ -20,11 +20,11 @@ pub fn nibble(c : Char) -> Int {
 /// `nibble`, over a UTF-16 code unit rather than a `Char` — what reading a hex
 /// string by index gives, and what `bytes_of_digits` walks. Every hex digit is
 /// ASCII, so the two agree wherever the input really is one.
-fn nibble_of_code(u : Int) -> Int {
+fn nibble_of_code(u : Int32) -> Int32 {
   match u {
-    0x30..=0x39 => u - 0x30 // '0'..='9'
-    0x61..=0x66 => u - 0x61 + 10 // 'a'..='f'
-    0x41..=0x46 => u - 0x41 + 10 // 'A'..='F'
+    0x30..<=0x39 => u - 0x30 // '0'..='9'
+    0x61..<=0x66 => u - 0x61 + 10 // 'a'..='f'
+    0x41..<=0x46 => u - 0x41 + 10 // 'A'..='F'
     _ => 0
   }
 }
@@ -34,7 +34,7 @@ fn nibble_of_code(u : Int) -> Int {
 /// `@types.Hex::from_bytes` puts the prefix on, and what `abi` packs into a
 /// word.
 pub fn digits_of_bytes(bytes : Bytes) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for b in bytes {
     buf.write_string(byte_digits[b.to_int()])
   }
