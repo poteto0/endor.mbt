@@ -38,8 +38,7 @@ test "matches sha3-256 vectors when given sha3's pad byte" {
       b"\x8f\x39\x34\xe6\xf7\xa1\x56\x98\xfe\x0f\x39\x6b\x95\xd8\xc4\x44\x09\x29\xa8\xfa\x6e\xae\x14\x01\x71\xc0\x68\xb4\x54\x9f\xbf\x81",
     ),
   ]
-  for vector in vectors {
-    let (input, expected) = vector
+  for (input, expected) in vectors {
     assert_eq(_sponge(input, SHA3_PAD), expected)
   }
 }

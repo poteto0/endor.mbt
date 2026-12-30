@@ -58,8 +58,7 @@ test "published signatures recover their published keys" {
       KEY_LAST,
     ),
   ]
-  for vector in vectors {
-    let (signature_digits, digest_digits, key_digits) = vector
+  for (signature_digits, digest_digits, key_digits) in vectors {
     assert_eq(
       recovered(signature_digits, digest_digits),
       public_key_of(key_digits),
@@ -237,8 +236,7 @@ test "a signature that names no point recovers nothing" {
       @secp256k1.InvalidSignature("r + N is past the field order"),
     ),
   ]
-  for row in rows {
-    let (signature_digits, expected) = row
+  for (signature_digits, expected) in rows {
     let signature = @secp256k1.Signature::from_bytes(
       @codec.bytes_of_digits(signature_digits),
     )

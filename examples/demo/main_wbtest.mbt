@@ -11,8 +11,7 @@ test "ether amounts scale to wei" {
     // leading zeros and surrounding spaces are the shape a paste has
     ("  007.5 ", "7500000000000000000"),
   ]
-  for c in cases {
-    let (amount, wei) = c
+  for (amount, wei) in cases {
     guard wei_of_ether(amount) is Some(got) else {
       fail("\{amount} should parse")
     }

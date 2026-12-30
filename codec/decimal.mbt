@@ -6,20 +6,17 @@
 /// nothing else. No sign, no exponent, no separators. Either half may be empty
 /// (`"1."`, `".5"`).
 pub fn decimal_parts(s : StringView) -> (StringView, StringView)? {
-  let mut point = -1
-  for i in 0..<s.length() {
-    let u = s.unsafe_get(i).to_int()
-    if u == 0x2e { // '.'
-      guard point < 0 else { return None }
-      point = i
-    } else {
-      guard u >= 0x30 && u <= 0x39 else { return None } // '0'..='9'
-    }
+  lexmatch s {
+    // one digit at least: neither `""` nor `"."` is a number
+    re"^\.?$" => None
+    re"^" + (re"[0-9]*" as int_digits) + re"$" => Some((int_digits, s[0:0]))
+    re"^" +
+    (re"[0-9]*" as int_digits) +
+    re"\." +
+    (re"[0-9]*" as frac_digits) +
+    re"$" => Some((int_digits, frac_digits))
+    _ => None
   }
-  let halves = if point < 0 { (s, s[0:0]) } else { (s[0:point], s[point + 1:]) }
-  // one digit at least: neither `""` nor `"."` is a number
-  guard halves.0.length() + halves.1.length() > 0 else { return None }
-  Some(halves)
 }
 
 ///|
