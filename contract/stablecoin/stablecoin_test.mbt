@@ -34,7 +34,7 @@ fn authorization() -> @eip3009.Authorization {
   @eip3009.Authorization::new(
     from=holder(),
     to=payee(),
-    value=BigInt::from_string("1000000000000000000000"),
+    value=1000000000000000000000N,
     valid_before=2000000000,
     nonce=nonce(),
   ) catch {

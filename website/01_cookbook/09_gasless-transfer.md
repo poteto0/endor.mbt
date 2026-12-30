@@ -55,7 +55,7 @@ fn pay(
     from~,
     to~,
     // JPYC has 18 decimals — 1000 JPYC, in the token's smallest unit
-    value=BigInt::from_string("1000000000000000000000"),
+    value=1000000000000000000000N,
     // good for an hour. `valid_after` defaults to 0, meaning "from now"
     valid_before=now + 3600,
     nonce~,

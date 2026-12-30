@@ -6,10 +6,10 @@
 /// transaction — so the account that delegates and the account that pays for
 /// the transaction need not be the same one.
 #derive(Eq, Debug)
-pub struct Authorization {
-  priv chain_id : ChainId
-  priv address : Address
-  priv nonce : Quantity
+struct Authorization {
+  chain_id : ChainId
+  address : Address
+  nonce : Quantity
 }
 
 ///|
@@ -18,6 +18,9 @@ pub struct Authorization {
 pub impl Show for Authorization with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Authorization with Show::{to_string}
 
 ///|
 /// Authorize `address` on one chain.
@@ -87,17 +90,20 @@ fn Authorization::fields(self : Authorization) -> Array[@rlp.Item] {
 /// An authorization with the authority's signature on it — the form a
 /// transaction carries.
 #derive(Eq, Debug)
-pub struct SignedAuthorization {
-  priv authorization : Authorization
-  priv y_parity : Int32
-  priv r : Bytes
-  priv s : Bytes
+struct SignedAuthorization {
+  authorization : Authorization
+  y_parity : Int32
+  r : Bytes
+  s : Bytes
 }
 
 ///|
 pub impl Show for SignedAuthorization with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend SignedAuthorization with Show::{to_string}
 
 ///|
 /// Attach a signature over `signing_digest`, on `check_signature`'s terms —

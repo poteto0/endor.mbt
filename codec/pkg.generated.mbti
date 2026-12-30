@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/codec"
 
 import {
@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub const WORD_BITS : Int = 256
+pub const WORD_BITS : Int32 = 256
 
-pub const WORD_BYTES : Int = 32
+pub const WORD_BYTES : Int32 = 32
 
-pub const WORD_DIGITS : Int = 64
+pub const WORD_DIGITS : Int32 = 64
 
 pub fn bytes_of_digits(StringView) -> Bytes
 
@@ -18,9 +18,9 @@ pub fn concat_words(Array[Bytes]) -> Bytes
 
 pub fn decimal_parts(StringView) -> (StringView, StringView)?
 
-pub fn decimal_scale(StringView, StringView, decimals~ : Int) -> String?
+pub fn decimal_scale(StringView, StringView, decimals~ : Int32) -> String?
 
-pub fn decimal_unscale(StringView, decimals~ : Int) -> String
+pub fn decimal_unscale(StringView, decimals~ : Int32) -> String
 
 pub fn digits_left_pad(String) -> String
 
@@ -28,9 +28,9 @@ pub fn digits_of_bytes(Bytes) -> String
 
 pub fn digits_right_pad(String) -> String
 
-pub fn fits_int(@bigint.BigInt, bits~ : Int) -> Bool
+pub fn fits_int(@bigint.BigInt, bits~ : Int32) -> Bool
 
-pub fn fits_uint(@bigint.BigInt, bits~ : Int) -> Bool
+pub fn fits_uint(@bigint.BigInt, bits~ : Int32) -> Bool
 
 pub fn hex_body(String) -> String?
 
@@ -40,15 +40,15 @@ pub fn is_lower_hex_digits(StringView) -> Bool
 
 pub fn is_solidity_ident(String) -> Bool
 
-pub fn is_valid_array_size(Int) -> Bool
+pub fn is_valid_array_size(Int32) -> Bool
 
-pub fn is_valid_bits(Int) -> Bool
+pub fn is_valid_bits(Int32) -> Bool
 
-pub fn is_valid_bytes_size(Int) -> Bool
+pub fn is_valid_bytes_size(Int32) -> Bool
 
 pub fn is_zero_digits(StringView) -> Bool
 
-pub fn nibble(Char) -> Int
+pub fn nibble(Char) -> Int32
 
 pub fn word_left_pad(Bytes) -> Bytes
 

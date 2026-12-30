@@ -4,7 +4,7 @@
 ///
 /// ```mbt check
 /// test "doc: typed data field" {
-///   let f = TypedDataField::new("contents", "string")
+///   let f = @eip712.TypedDataField::new("contents", "string")
 ///   inspect(
 ///     f.to_json().stringify(),
 ///     content=(
@@ -14,9 +14,9 @@
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct TypedDataField {
-  priv name : String
-  priv type_name : String
+struct TypedDataField {
+  name : String
+  type_name : String
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn TypedDataField::new(
 /// Encode as the `{ name, type }` object an EIP-712 type definition is a list
 /// of.
 pub fn TypedDataField::to_json(self : TypedDataField) -> Json {
-  { "name": self.name.to_json(), "type": self.type_name.to_json() }
+  { "name": Json(self.name), "type": Json(self.type_name) }
 }
 
 ///|
@@ -58,7 +58,7 @@ pub fn TypedDataField::to_json(self : TypedDataField) -> Json {
 ///
 /// ```mbt check
 /// test "doc: typed data domain" {
-///   let domain = TypedDataDomain::new(
+///   let domain = @eip712.TypedDataDomain::new(
 ///     name="Ether Mail",
 ///     version="1",
 ///     chain_id=@types.ChainId::mainnet(),
@@ -72,12 +72,12 @@ pub fn TypedDataField::to_json(self : TypedDataField) -> Json {
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct TypedDataDomain {
-  priv name : String?
-  priv version : String?
-  priv chain_id : @types.ChainId?
-  priv verifying_contract : @types.Address?
-  priv salt : @types.Hex?
+struct TypedDataDomain {
+  name : String?
+  version : String?
+  chain_id : @types.ChainId?
+  verifying_contract : @types.Address?
+  salt : @types.Hex?
 }
 
 ///|
@@ -151,10 +151,10 @@ pub fn TypedDataDomain::fields(self : TypedDataDomain) -> Array[TypedDataField] 
 pub fn TypedDataDomain::to_json(self : TypedDataDomain) -> Json {
   let fields : Map[String, Json] = Map([])
   if self.name is Some(name) {
-    fields["name"] = name.to_json()
+    fields["name"] = Json(name)
   }
   if self.version is Some(version) {
-    fields["version"] = version.to_json()
+    fields["version"] = Json(version)
   }
   if self.chain_id is Some(chain_id) {
     fields["chainId"] = Json::number(chain_id.to_uint64().to_double())
@@ -178,13 +178,16 @@ pub fn TypedDataDomain::to_json(self : TypedDataDomain) -> Json {
 ///
 /// ```mbt check
 /// test "doc: typed data" {
-///   let mail = TypedData::new(
-///     TypedDataDomain::new(name="Ether Mail", chain_id=@types.ChainId::mainnet()),
+///   let mail = @eip712.TypedData::new(
+///     @eip712.TypedDataDomain::new(
+///       name="Ether Mail",
+///       chain_id=@types.ChainId::mainnet(),
+///     ),
 ///     primary_type="Mail",
 ///     types={
 ///       "Mail": [
-///         TypedDataField::new("from", "address"),
-///         TypedDataField::new("contents", "string"),
+///         @eip712.TypedDataField::new("from", "address"),
+///         @eip712.TypedDataField::new("contents", "string"),
 ///       ],
 ///     },
 ///     message={
@@ -196,11 +199,11 @@ pub fn TypedDataDomain::to_json(self : TypedDataDomain) -> Json {
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct TypedData {
-  priv types : Map[String, Array[TypedDataField]]
-  priv primary_type : String
-  priv domain : TypedDataDomain
-  priv message : Json
+struct TypedData {
+  types : Map[String, Array[TypedDataField]]
+  primary_type : String
+  domain : TypedDataDomain
+  message : Json
 }
 
 ///|
@@ -265,7 +268,7 @@ pub fn TypedData::to_json(self : TypedData) -> Json {
   }
   {
     "types": Json::object(type_defs),
-    "primaryType": self.primary_type.to_json(),
+    "primaryType": Json(self.primary_type),
     "domain": self.domain.to_json(),
     "message": self.message,
   }
@@ -568,7 +571,12 @@ fn parse_integer_string(
         "\{path} is an empty quantity (\{type_name}): \{s}",
       )
     }
-    let magnitude = BigInt::from_string(body, radix=16)
+    let magnitude = @string.parse_bigint(body, radix=16) catch {
+      _ =>
+        raise @types.InvalidHex(
+          "\{path} is not a hex quantity (\{type_name}): \{s}",
+        )
+    }
     return if negative { -magnitude } else { magnitude }
   }
   let negative = s.has_prefix("-")
@@ -581,7 +589,10 @@ fn parse_integer_string(
       raise @types.InvalidJson("\{path} is not a number (\{type_name}): \{s}")
     }
   }
-  let magnitude = BigInt::from_string(digits)
+  let magnitude = @string.parse_bigint(digits) catch {
+    _ =>
+      raise @types.InvalidJson("\{path} is not a number (\{type_name}): \{s}")
+  }
   if negative {
     -magnitude
   } else {

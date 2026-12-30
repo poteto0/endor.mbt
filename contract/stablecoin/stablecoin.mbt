@@ -20,8 +20,8 @@
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct Stablecoin {
-  priv erc20 : @erc20.Erc20
+struct Stablecoin {
+  erc20 : @erc20.Erc20
 }
 
 ///|

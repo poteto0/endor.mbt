@@ -33,11 +33,11 @@ pub(open) trait HttpTransport {
 ///   @provider.chain_id(@endpoint.at(url))
 /// }
 /// ```
-pub struct HttpProvider[T] {
-  priv transport : T
-  priv mut next_id : Int32
-  priv retry : @provider.RetryPolicy
-  priv batch : Window?
+struct HttpProvider[T] {
+  transport : T
+  mut next_id : Int32
+  retry : @provider.RetryPolicy
+  batch : Window?
 }
 
 ///|
@@ -141,6 +141,9 @@ pub impl[T : HttpTransport] @provider.Provider for HttpProvider[T] with fn reque
 }
 
 ///|
+pub extend HttpProvider with @provider.Provider::{request}
+
+///|
 /// One attempt: one id, one POST, one envelope read. Each retry comes back
 /// through here and takes a fresh id, which is what the node answers against.
 async fn[T : HttpTransport] HttpProvider::send_once(
@@ -187,6 +190,7 @@ fn envelope(id~ : Int32, method_name~ : String, params~ : Json) -> Json {
 ///
 /// `null` is a legitimate result — a receipt for a transaction that has not
 /// been mined — so absence is the missing *key*, not the null value.
+#warnings("-result_error_return")
 fn read_answer(
   fields : Map[String, Json],
 ) -> Result[Json, @provider.ProviderError] raise @provider.ProviderError {

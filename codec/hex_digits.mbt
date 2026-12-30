@@ -34,7 +34,7 @@ fn nibble_of_code(u : Int32) -> Int32 {
 /// `@types.Hex::from_bytes` puts the prefix on, and what `abi` packs into a
 /// word.
 pub fn digits_of_bytes(bytes : Bytes) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for b in bytes {
     buf.write_string(byte_digits[b.to_int()])
   }

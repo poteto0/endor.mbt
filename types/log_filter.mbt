@@ -20,11 +20,11 @@
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct Topic {
+struct Topic {
   /// The values this position may take, at least one. A single alternative is
   /// sent as the bare hex string a node also accepts, so `exactly` and a
   /// one-element `any_of` produce the same request — they mean the same thing.
-  priv alternatives : Array[Hex]
+  alternatives : Array[Hex]
 }
 
 ///|
@@ -113,12 +113,12 @@ priv enum Scope {
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct LogFilter {
-  priv scope : Scope
-  priv address : Array[Address]
+struct LogFilter {
+  scope : Scope
+  address : Array[Address]
   /// One entry per topic position, in order. `None` leaves that position
   /// unconstrained while keeping the ones after it at their own index.
-  priv topics : Array[Topic?]
+  topics : Array[Topic?]
 }
 
 ///|

@@ -1,9 +1,9 @@
 ///|
 /// How hard a provider tries again. The fields are private so that a policy
 /// which later wants jitter or a per-method rule is not a breaking change.
-pub struct RetryPolicy {
-  priv strategy : @async.RetryMethod
-  priv max_retry : Int32
+struct RetryPolicy {
+  strategy : @async.RetryMethod
+  max_retry : Int32
 }
 
 ///|

@@ -8,7 +8,7 @@
 ///
 /// ```mbt check
 /// test "doc: typed data from json" {
-///   let mail = TypedData::from_json({
+///   let mail = @eip712.TypedData::from_json({
 ///     "types": { "Mail": [{ "name": "contents", "type": "string" }] },
 ///     "primaryType": "Mail",
 ///     "domain": { "name": "Ether Mail", "chainId": 1 },

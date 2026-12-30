@@ -78,21 +78,14 @@ test "wide numbers follow the same rule" {
   assert_eq(hex(@rlp.Item::of_bigint(0N)), "80")
   assert_eq(hex(@rlp.Item::of_bigint(1N)), "01")
   assert_eq(
-    hex(
-      @rlp.Item::of_bigint(
-        @bigint.BigInt::from_string("0de0b6b3a7640000", radix=16),
-      ),
-    ),
+    hex(@rlp.Item::of_bigint(0x0de0b6b3a7640000N)),
     "880de0b6b3a7640000",
   )
   // A full 32-byte value keeps all of its bytes.
   assert_eq(
     hex(
       @rlp.Item::of_bigint(
-        @bigint.BigInt::from_string(
-          "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-          radix=16,
-        ),
+        0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffN,
       ),
     ),
     "a0" + "ff".repeat(32),

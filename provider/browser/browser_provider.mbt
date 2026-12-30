@@ -3,9 +3,9 @@
 ///
 /// Supports MetaMask, Rabby, and other browser wallets that expose
 /// an EIP-1193 compatible provider.
-pub struct BrowserProvider {
-  priv eth : @js.Ethereum
-  priv retry : @provider.RetryPolicy
+struct BrowserProvider {
+  eth : @js.Ethereum
+  retry : @provider.RetryPolicy
 }
 
 ///|
@@ -69,6 +69,9 @@ pub impl @provider.Provider for BrowserProvider with fn request(
     self.send_once(method_name~, params~)
   })
 }
+
+///|
+pub extend BrowserProvider with @provider.Provider::{request}
 
 ///|
 /// One attempt: one `ethereum.request`, one envelope read.

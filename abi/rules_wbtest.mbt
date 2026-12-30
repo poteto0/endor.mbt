@@ -18,11 +18,7 @@ test "can judge valid int value from abi word bigint" {
   // int8: negative min
   inspect(
     _is_valid_int_bits_word(
-      BigInt::from_string(
-        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80",
-        radix=16,
-      ),
-      8,
+      0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80N, 8,
     ),
     content="true",
   )
@@ -36,11 +32,7 @@ test "can judge valid int value from abi word bigint" {
   // int256
   inspect(
     _is_valid_int_bits_word(
-      BigInt::from_string(
-        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-        radix=16,
-      ),
-      256,
+      0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffN, 256,
     ),
     content="true",
   )

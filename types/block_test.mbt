@@ -3,15 +3,15 @@
 /// transactions come back as hashes.
 fn a_block_json() -> Map[String, Json] {
   {
-    "number": "0x1b4".to_json(),
-    "hash": A_BLOCK_HASH.to_json(),
-    "parentHash": A_PARENT_HASH.to_json(),
-    "timestamp": "0x687fbc00".to_json(),
-    "miner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "gasLimit": "0x1c9c380".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "baseFeePerGas": "0x3b9aca00".to_json(),
-    "transactions": Json::array([A_HASH.to_json()]),
+    "number": Json("0x1b4"),
+    "hash": Json(A_BLOCK_HASH),
+    "parentHash": Json(A_PARENT_HASH),
+    "timestamp": Json("0x687fbc00"),
+    "miner": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "gasLimit": Json("0x1c9c380"),
+    "gasUsed": Json("0x5208"),
+    "baseFeePerGas": Json("0x3b9aca00"),
+    "transactions": Json::array([Json(A_HASH)]),
   }
 }
 

@@ -4,16 +4,12 @@
 /// always one longer than the range, which is the whole point of the answer.
 fn a_fee_history() -> Map[String, Json] {
   {
-    "oldestBlock": "0x10".to_json(),
-    "baseFeePerGas": Json::array([
-      "0x7".to_json(),
-      "0x8".to_json(),
-      "0x9".to_json(),
-    ]),
+    "oldestBlock": Json("0x10"),
+    "baseFeePerGas": Json::array([Json("0x7"), Json("0x8"), Json("0x9")]),
     "gasUsedRatio": Json::array([Json::number(0.5), Json::number(0.75)]),
     "reward": Json::array([
-      Json::array(["0x1".to_json()]),
-      Json::array(["0x2".to_json()]),
+      Json::array([Json("0x1")]),
+      Json::array([Json("0x2")]),
     ]),
   }
 }
@@ -51,7 +47,7 @@ test "a fee history asked for no percentile has no rewards" {
 /// than a hex quantity, so it is the one that can be handed the wrong shape.
 test "a ratio that is not a number is refused" {
   let fields = a_fee_history()
-  fields["gasUsedRatio"] = Json::array(["0x1".to_json()])
+  fields["gasUsedRatio"] = Json::array([Json("0x1")])
   try @types.FeeHistory::from_json(Json::object(fields)) catch {
     @types.CodecError::InvalidJson(msg) =>
       assert_true(msg.has_prefix("expected a number"))

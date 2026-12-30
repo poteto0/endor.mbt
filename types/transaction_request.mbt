@@ -24,6 +24,9 @@ pub impl Show for Fee with fn output(self, logger) {
 }
 
 ///|
+pub extend Fee with Show::{to_string}
+
+///|
 /// Read a fee back off the wire, out of the fields of a transaction a node
 /// reported. The mirror of `TransactionRequest::to_json`'s fee arm.
 ///
@@ -66,16 +69,16 @@ fn Fee::from_fields(fields : Map[String, Json]) -> Fee raise CodecError {
 /// )
 /// ```
 #derive(Eq, Debug)
-pub struct TransactionRequest {
-  priv from : Address
-  priv to : Address?
-  priv value : Wei?
-  priv data : Hex?
-  priv gas : Quantity?
-  priv nonce : Quantity?
-  priv fee : Fee
-  priv access_list : AccessList
-  priv authorization_list : Array[SignedAuthorization]
+struct TransactionRequest {
+  from : Address
+  to : Address?
+  value : Wei?
+  data : Hex?
+  gas : Quantity?
+  nonce : Quantity?
+  fee : Fee
+  access_list : AccessList
+  authorization_list : Array[SignedAuthorization]
 }
 
 ///|

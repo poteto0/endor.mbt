@@ -6,24 +6,24 @@
 /// nothing for, because that is what a node actually answers with.
 fn a_transaction_json() -> Map[String, Json] {
   {
-    "hash": A_HASH.to_json(),
-    "blockHash": A_BLOCK_HASH.to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "transactionIndex": "0x1".to_json(),
-    "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
-    "nonce": "0x7".to_json(),
-    "value": "0xde0b6b3a7640000".to_json(),
-    "input": "0x".to_json(),
-    "gas": "0x5208".to_json(),
-    "gasPrice": "0x3b9aca00".to_json(),
-    "maxFeePerGas": "0x77359400".to_json(),
-    "maxPriorityFeePerGas": "0x3b9aca00".to_json(),
-    "chainId": "0x1".to_json(),
-    "type": "0x2".to_json(),
-    "v": "0x1".to_json(),
-    "r": A_HASH.to_json(),
-    "s": A_HASH.to_json(),
+    "hash": Json(A_HASH),
+    "blockHash": Json(A_BLOCK_HASH),
+    "blockNumber": Json("0x1b4"),
+    "transactionIndex": Json("0x1"),
+    "from": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "to": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
+    "nonce": Json("0x7"),
+    "value": Json("0xde0b6b3a7640000"),
+    "input": Json("0x"),
+    "gas": Json("0x5208"),
+    "gasPrice": Json("0x3b9aca00"),
+    "maxFeePerGas": Json("0x77359400"),
+    "maxPriorityFeePerGas": Json("0x3b9aca00"),
+    "chainId": Json("0x1"),
+    "type": Json("0x2"),
+    "v": Json("0x1"),
+    "r": Json(A_HASH),
+    "s": Json(A_HASH),
     "accessList": Json::array([]),
   }
 }
@@ -130,8 +130,8 @@ test "an unknown transaction type decodes without its fees" {
     "maxFeePerGas": Json::null(),
     "maxPriorityFeePerGas": Json::null(),
     "gasPrice": Json::null(),
-    "type": "0x7e".to_json(),
-    "maxFeePerNewThing": "0x1".to_json(),
+    "type": Json("0x7e"),
+    "maxFeePerNewThing": Json("0x1"),
   })
   assert_true(tx.fee is Auto)
   debug_inspect(tx.transaction_type, content="Some(126)")
@@ -141,10 +141,7 @@ test "an unknown transaction type decodes without its fees" {
 ///|
 /// A deployment names no recipient, and its `input` is the creation code.
 test "a deployment has no recipient" {
-  let tx = transaction_with({
-    "to": Json::null(),
-    "input": "0x60806040".to_json(),
-  })
+  let tx = transaction_with({ "to": Json::null(), "input": Json("0x60806040") })
   assert_true(tx.to is None)
   inspect(tx.input, content="0x60806040")
 }
@@ -179,15 +176,15 @@ test "a transaction is not decoded from a non-object" {
 /// list this type reads back: nothing else in the answer names the accounts.
 test "a delegating transaction carries its authorizations" {
   let tx = transaction_with({
-    "type": "0x4".to_json(),
+    "type": Json("0x4"),
     "authorizationList": Json::array([
       {
-        "chainId": "0x1".to_json(),
-        "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8".to_json(),
-        "nonce": "0x8".to_json(),
-        "yParity": "0x1".to_json(),
-        "r": "0x1".to_json(),
-        "s": "0x2".to_json(),
+        "chainId": Json("0x1"),
+        "address": Json("0x70997970c51812dc3a010c7d01b50e0d17dc79c8"),
+        "nonce": Json("0x8"),
+        "yParity": Json("0x1"),
+        "r": Json("0x1"),
+        "s": Json("0x2"),
       },
     ]),
   })

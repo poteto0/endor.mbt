@@ -60,7 +60,7 @@ fn param_name(param : Param, at~ : Int32, taken : Set[String]) -> String {
   let base = snake_case(param.name)
   let base = if is_value_ident(base) { base } else { "arg\{at}" }
   let name = dodge(base, taken)
-  taken.add(name)
+  taken.insert(name)
   name
 }
 
@@ -114,8 +114,8 @@ fn function_block(
   }
   let scope = Set::Set(["self", "provider"][:])
   if f.mutating {
-    scope.add("from")
-    scope.add("value")
+    scope.insert("from")
+    scope.insert("value")
   }
   let params = match scalar_params(f.inputs, scope, signature~) {
     Ok(params) => params
@@ -135,7 +135,7 @@ fn function_block(
     }
     reading_block(struct_name, f, signature~, fn_name~, params~, out~)
   }
-  taken.add(fn_name)
+  taken.insert(fn_name)
   Ok((signature, block))
 }
 
@@ -154,7 +154,7 @@ fn write_head(
   params~ : Array[(String, Scalar)],
   receiver~ : Bool,
 ) -> StringBuilder {
-  let head = StringBuilder::new()
+  let head = StringBuilder()
   head.write_string("///|\n")
   head.write_string(doc)
   head.write_string(
@@ -295,7 +295,7 @@ fn deploy_block(
   head.write_string(
     ") -> \{struct_name} raise @contract.ContractError {\n" +
     call_expr("let deployed = @contract.deploy", deploy, indent=2, suffix="") +
-    "  \{struct_name}::{ contract: deployed }\n" +
+    "  \{struct_name}::{ contract: deployed, }\n" +
     "}\n",
   )
   Ok(head.to_string())
@@ -324,7 +324,7 @@ fn creation_code_block(struct_name : String, code : String) -> String {
 /// `"0x600a"` becomes `b"\\x60\\x0a"`. Every byte is escaped — a creation code is
 /// not prose, and one rule reads more easily than two.
 fn bytes_literal(code : String) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string("b\"")
   // validated as `0x` + an even number of digits already, so these pair up
   let digits = code[2:]
@@ -342,7 +342,7 @@ fn bytes_literal(code : String) -> String {
 /// this a failed call comes back as a named, decoded `CustomError` — without
 /// it, as four bytes.
 fn errors_block(struct_name : String, errors : Array[AbiErrorDecl]) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string(
     (
       $|///|
@@ -384,7 +384,7 @@ fn call_expr(
   if one_line.length() <= 80 {
     return one_line + "\n"
   }
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string("\{pad}\{callee}(\n")
   for arg in args {
     out.write_string("\{pad}  \{arg},\n")
@@ -404,11 +404,12 @@ fn record_expr(
   head~ : String = "",
 ) -> String {
   let pad = " ".repeat(indent)
-  let one_line = "\{pad}\{head}{ \{fields.join(", ")} }\{suffix}"
-  if one_line.length() <= 80 {
+  let one_line = "\{pad}\{head}{ \{fields.join(", ")}, }\{suffix}"
+  // `moon fmt` leaves the last field's comma out of the width it wraps at
+  if one_line.length() - 1 <= 80 {
     return one_line + "\n"
   }
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string("\{pad}\{head}{\n")
   for field in fields {
     out.write_string("\{pad}  \{field},\n")
@@ -451,7 +452,7 @@ fn event_block(
   guard !taken.contains(fn_name) else {
     return Err("event `\{signature}`: `\{fn_name}` is already taken")
   }
-  taken.add(fn_name)
+  taken.insert(fn_name)
   Ok(
     (
       signature,
@@ -512,10 +513,10 @@ fn decoder_block(
     Ok(params) => params
     Err(reason) => return Err(reason)
   }
-  taken.add(fn_name)
+  taken.insert(fn_name)
   let answer = tuple_of(params.map(p => p.1.mbt))
   let bound = tuple_of(params.map(p => p.0))
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string(
     (
       $|///|
@@ -538,7 +539,7 @@ fn decoder_block(
   )
   for i, p in params {
     out.write_string(
-      "      { ty: \{type_literal(p.1.ty)}, indexed: \{e.inputs[i].indexed} },\n",
+      "      { ty: \{type_literal(p.1.ty)}, indexed: \{e.inputs[i].indexed}, },\n",
     )
   }
   let pattern = params.map(p => "\{p.1.ctor}(\{p.0})").join(", ")

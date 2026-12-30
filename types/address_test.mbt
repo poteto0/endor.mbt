@@ -128,9 +128,7 @@ test "error if not an array of addresses" {
   }
 
   // an array holding something that is not an address
-  try
-    @types.Address::array_from_json(Json::array(["invalid".to_json()]))
-  catch {
+  try @types.Address::array_from_json(Json::array([Json("invalid")])) catch {
     InvalidHex(_) => ()
     e => fail("expected invalid hex, but not \{e}")
   } noraise {
@@ -235,7 +233,7 @@ test "rejects anything that is not an uncompressed public key" {
       public_key[i]
     }
   })
-  for wrong in [untagged, mistagged, Bytes::new(0)] {
+  for wrong in [untagged, mistagged, b""] {
     try @types.Address::from_public_key(wrong) |> ignore catch {
       InvalidLength(_) => ()
       e => fail("expected invalid length, but not \{e}")

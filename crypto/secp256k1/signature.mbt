@@ -5,10 +5,10 @@
 /// the signer's. It is `v` minus whatever offset the context adds, so this type
 /// holds the raw `0..=3`. `s` is always the lower of the two values that verify:
 /// EIP-2 made the high form invalid, since it re-spells a transaction's hash.
-pub struct Signature {
-  priv r : @bigint.BigInt
-  priv s : @bigint.BigInt
-  priv recovery_id : Int32
+struct Signature {
+  r : @bigint.BigInt
+  s : @bigint.BigInt
+  recovery_id : Int32
 }
 
 ///|

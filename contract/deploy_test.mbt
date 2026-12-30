@@ -19,20 +19,22 @@ const DEPLOY_HASH : String = "0x000000000000000000000000000000000000000000000000
 /// the code was mined to in `contractAddress`.
 fn deploy_receipt(
   status~ : String = "0x1",
-  contract_address~ : Json = "0x8617e340b3d01fa5f11f306f4090fd50e238070d".to_json(),
+  contract_address~ : Json = Json("0x8617e340b3d01fa5f11f306f4090fd50e238070d"),
 ) -> Json {
   {
-    "transactionHash": DEPLOY_HASH.to_json(),
-    "transactionIndex": "0x0".to_json(),
-    "blockHash": "0xb6de5c3c1b70d24de3ea4eb90a6c9f1f5eb1d0e6a5e3b3f1b7e0c0b9a8d7c6e5".to_json(),
-    "blockNumber": "0x1b4".to_json(),
-    "from": "0x52908400098527886e0f7030069857d2e4169ee7".to_json(),
+    "transactionHash": Json(DEPLOY_HASH),
+    "transactionIndex": Json("0x0"),
+    "blockHash": Json(
+      "0xb6de5c3c1b70d24de3ea4eb90a6c9f1f5eb1d0e6a5e3b3f1b7e0c0b9a8d7c6e5",
+    ),
+    "blockNumber": Json("0x1b4"),
+    "from": Json("0x52908400098527886e0f7030069857d2e4169ee7"),
     "to": Json::null(),
     "contractAddress": contract_address,
-    "cumulativeGasUsed": "0x5208".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "effectiveGasPrice": "0x3b9aca00".to_json(),
-    "status": status.to_json(),
+    "cumulativeGasUsed": Json("0x5208"),
+    "gasUsed": Json("0x5208"),
+    "effectiveGasPrice": Json("0x3b9aca00"),
+    "status": Json(status),
     "logs": Json::array([]),
   }
 }
@@ -43,7 +45,7 @@ fn deploying_provider(
   receipt~ : Json = deploy_receipt(),
 ) -> @provider.MockProvider {
   @provider.MockProvider::new()
-  .on(method_name="eth_sendTransaction", response=DEPLOY_HASH.to_json())
+  .on(method_name="eth_sendTransaction", response=Json(DEPLOY_HASH))
   .on(method_name="eth_getTransactionReceipt", response=receipt)
 }
 

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/account/local"
 
 import {
@@ -12,10 +12,14 @@ import {
 // Errors
 
 // Types and methods
-pub struct LocalAccount {
-  // private fields
-}
+type LocalAccount
+pub fn LocalAccount::account_type(Self) -> String
+pub fn LocalAccount::address(Self) -> @types.Address raise @account.AccountError
 pub fn LocalAccount::new(@types.Hex) -> Self raise @account.AccountError
+pub async fn LocalAccount::sign_authorization(Self, @types.Authorization) -> @types.SignedAuthorization raise @account.AccountError
+pub async fn LocalAccount::sign_message(Self, @types.Hex) -> @types.Hex raise @account.AccountError
+pub async fn LocalAccount::sign_transaction(Self, @types.UnsignedTransaction) -> @types.Hex raise @account.AccountError
+pub async fn LocalAccount::sign_typed_data(Self, @eip712.TypedData) -> @types.Hex raise @account.AccountError
 pub impl @account.Account for LocalAccount
 
 // Type aliases

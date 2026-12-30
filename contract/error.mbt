@@ -74,6 +74,9 @@ pub impl Show for ContractError with fn output(self, logger) {
 }
 
 ///|
+pub extend ContractError with Show::{to_string}
+
+///|
 /// One line to put in front of a person, the same question `ProviderError` and
 /// `CodecError` answer. The wallet's and the ABI's failures delegate.
 ///

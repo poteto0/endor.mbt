@@ -35,8 +35,8 @@ pub(open) trait EventSource {
 ///   inspect(fired.length(), content="1")
 /// }
 /// ```
-pub struct Subscription {
-  priv mut cancel : (() -> Unit)?
+struct Subscription {
+  mut cancel : (() -> Unit)?
 }
 
 ///|
@@ -80,7 +80,7 @@ pub fn Subscription::unsubscribe(self : Subscription) -> Unit {
 ///   })
 ///   mock.emit(
 ///     event="accountsChanged",
-///     payload=["0x1111111111111111111111111111111111111111"].to_json(),
+///     payload=Json(["0x1111111111111111111111111111111111111111"]),
 ///   )
 ///   sub.unsubscribe()
 ///   inspect(seen.length(), content="1")
@@ -135,7 +135,7 @@ fn[E : EventSource, T] on_decoded(
 ///   let sub = @provider.on_chain_changed(mock, chain => {
 ///     seen.push(chain.to_uint64())
 ///   })
-///   mock.emit(event="chainChanged", payload="0x89".to_json())
+///   mock.emit(event="chainChanged", payload=Json("0x89"))
 ///   sub.unsubscribe()
 ///   inspect(seen[0], content="137")
 /// }

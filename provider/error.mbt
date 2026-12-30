@@ -85,8 +85,8 @@ pub(all) suberror ProviderError {
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct HttpStatusInfo {
-  priv retry_after : Int32?
+struct HttpStatusInfo {
+  retry_after : Int32?
 }
 
 ///|
@@ -119,6 +119,9 @@ pub impl Show for ProviderError with fn output(self, logger) {
     _ => logger.write_string(@debug.to_string(self))
   }
 }
+
+///|
+pub extend ProviderError with Show::{to_string}
 
 ///|
 /// Map an EIP-1193 / EIP-1474 numeric error code (with its message) onto a

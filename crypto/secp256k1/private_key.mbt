@@ -5,9 +5,9 @@
 /// multiplication to find and never changes. Opaque, because `from_bytes` is
 /// the only way to hold one — which is what makes "a `PrivateKey` is a scalar
 /// in `[1, N)`" true of every value of the type.
-pub struct PrivateKey {
-  priv scalar : @bigint.BigInt
-  priv public_key : Bytes
+struct PrivateKey {
+  scalar : @bigint.BigInt
+  public_key : Bytes
 }
 
 ///|

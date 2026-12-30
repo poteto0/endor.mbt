@@ -44,7 +44,7 @@ on a different pin than CI.
 
 **Bumping the toolchain** means moving both, in the same PR that carries
 whatever `just info` and `just fmt` regenerate. The flake's spelling of the
-version has the `core` revision appended (`0.10.6+80dc50f24` **`+c19f78e`**),
+version has the `core` revision appended (`1.0.0-rc3+59b6157b9` **`+6ec65ea`**),
 which is the overlay's coordinate and has no counterpart in the setup action —
 copy it from [the overlay's version list][versions]; `nix-pin-check` compares
 everything before that last `+`.

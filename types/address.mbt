@@ -7,7 +7,7 @@
 /// hash is `>= 8`. Decimal digits have no case and carry no check code.
 fn eip55_body(lower_body : String) -> String {
   let hash = @keccak.keccak256_string(lower_body)
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   for i, c in lower_body.iter2() {
     let byte = hash[i / 2].to_int()
     let nibble = if i % 2 == 0 { byte >> 4 } else { byte & 0x0f }
@@ -22,9 +22,9 @@ fn eip55_body(lower_body : String) -> String {
 ///
 /// The EIP-55 spelling is a memo the first display fills; it is not part of the
 /// value, so `Eq` and `Debug` read `inner` alone.
-pub struct Address {
-  priv inner : String
-  priv mut eip55 : String?
+struct Address {
+  inner : String
+  mut eip55 : String?
 }
 
 ///|

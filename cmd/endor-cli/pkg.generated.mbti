@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor-cli/endor-cli"
 
 import {
@@ -9,10 +9,12 @@ import {
 pub fn parse_config(String) -> Config raise ConfigError
 
 // Errors
+#derive(Eq)
 pub(all) suberror ConfigError {
   Malformed(String)
   Incomplete(String)
-} derive(Eq)
+}
+pub fn ConfigError::to_string(Self) -> String
 pub impl Show for ConfigError
 
 // Types and methods
@@ -24,7 +26,8 @@ pub(all) struct Config {
   abi_out : String
 }
 
-type Invocation derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Invocation
 
 // Type aliases
 

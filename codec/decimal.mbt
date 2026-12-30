@@ -61,7 +61,7 @@ pub fn decimal_unscale(digits : StringView, decimals~ : Int32) -> String {
   let leading = zeros_on_positive(decimals - digits.length())
   // `leading` is zeros throughout, so a `tail` that folds away takes it along
   let tail = digits[point:].trim_end(chars="0")
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   if point == 0 {
     buf.write_char('0')
   } else {

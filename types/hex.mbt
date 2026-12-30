@@ -31,8 +31,8 @@ fn parse_hash32(s : String, what~ : String) -> String raise CodecError {
 /// signatures, transaction hashes). The body must have an even number of hex
 /// digits so it maps to whole bytes.
 #derive(Eq, Debug)
-pub struct Hex {
-  priv inner : String
+struct Hex {
+  inner : String
 }
 
 ///|

@@ -2,8 +2,8 @@
 /// An EIP-155 chain id. Carried on the wire as a minimal `0x`-prefixed hex
 /// quantity (e.g. mainnet is `"0x1"`).
 #derive(Eq, Debug)
-pub struct ChainId {
-  priv value : UInt64
+struct ChainId {
+  value : UInt64
 }
 
 ///|
@@ -137,3 +137,6 @@ pub fn ChainId::from_json(j : Json) -> ChainId raise CodecError {
 pub impl Show for ChainId with fn output(self, logger) {
   logger.write_string("ChainId(\{self.value})")
 }
+
+///|
+pub extend ChainId with Show::{to_string}

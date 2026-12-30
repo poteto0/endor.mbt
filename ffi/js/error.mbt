@@ -18,3 +18,6 @@ pub(all) suberror JsError {
 pub impl Show for JsError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend JsError with Show::{to_string}

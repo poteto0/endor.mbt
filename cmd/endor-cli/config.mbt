@@ -58,6 +58,9 @@ pub impl Show for ConfigError with fn output(self, logger) {
 }
 
 ///|
+pub extend ConfigError with Show::{to_string}
+
+///|
 /// Read an `endor.yaml`.
 ///
 /// **Not** a YAML parser: it reads the fixed two-level shape above and nothing

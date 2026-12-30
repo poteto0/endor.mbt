@@ -1,13 +1,14 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/ffi/js"
 
 import {
   "moonbitlang/async/js_async",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn decode_envelope(String) -> Json raise JsError
+pub fn decode_envelope(String) -> @json.Json raise JsError
 
 pub fn dispatch_window_event(event~ : String) -> Unit
 
@@ -21,9 +22,9 @@ pub fn has_window_events() -> Bool
 
 pub fn is_metamask(Ethereum) -> Bool
 
-pub fn on(Ethereum, event~ : String, handler~ : (Json) -> Unit) -> Listener
+pub fn on(Ethereum, event~ : String, handler~ : (@json.Json) -> Unit) -> Listener
 
-pub fn on_window_event(event~ : String, handler~ : (Json, Ethereum) -> Unit) -> WindowListener
+pub fn on_window_event(event~ : String, handler~ : (@json.Json, Ethereum) -> Unit) -> WindowListener
 
 pub fn remove_listener(Ethereum, event~ : String, listener~ : Listener) -> Unit
 
@@ -34,10 +35,12 @@ pub fn request(Ethereum, String) -> @js_async.Promise[String]
 pub fn spawn(async () -> Unit) -> Unit
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JsError {
   InvalidEnvelope(String)
-  RemoteError(Int, String, Json)
-} derive(Eq, @debug.Debug)
+  RemoteError(Int32, String, @json.Json)
+}
+pub fn JsError::to_string(Self) -> String
 pub impl Show for JsError
 
 // Types and methods

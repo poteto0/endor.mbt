@@ -156,7 +156,7 @@ pub async fn BrowserProvider::discover(
   let found = []
   let seen : Set[String] = Set([])
   let sub = BrowserProvider::on_announce((info, provider) => {
-    if seen.add_and_check(info.rdns) {
+    if seen.insert_and_check(info.rdns) {
       found.push(DiscoveredWallet::{ info: Some(info), provider, })
     }
   })
@@ -165,9 +165,7 @@ pub async fn BrowserProvider::discover(
   // there would only delay the fallback
   if @js.has_window_events() {
     // a cancelled wait is still an answer: report the wallets already announced
-    @async.sleep(timeout_ms) catch {
-      _ => ()
-    }
+    @async.handle_cancellation(() => @async.sleep(timeout_ms)) |> ignore
   }
   sub.unsubscribe()
   if found.is_empty() && injected is Some(provider) {

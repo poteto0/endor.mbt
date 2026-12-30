@@ -1,17 +1,11 @@
 ///|
 /// The prime the coordinate field is taken modulo: `2^256 - 2^32 - 977`.
-let field_order : @bigint.BigInt = @bigint.BigInt::from_string(
-  "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F",
-  radix=16,
-)
+let field_order : @bigint.BigInt = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2FN
 
 ///|
 /// The order of the base point: how many distinct keys the curve has. A private
 /// key is a scalar in `[1, N)`.
-let group_order : @bigint.BigInt = @bigint.BigInt::from_string(
-  "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
-  radix=16,
-)
+let group_order : @bigint.BigInt = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141N
 
 ///|
 /// Half the group order, rounded down: the line an `s` has to be under for a
@@ -33,17 +27,11 @@ fn invert_mod_n(a : @bigint.BigInt) -> @bigint.BigInt {
 
 ///|
 /// The x coordinate of the base point G.
-let base_x : @bigint.BigInt = @bigint.BigInt::from_string(
-  "79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798",
-  radix=16,
-)
+let base_x : @bigint.BigInt = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798N
 
 ///|
 /// The y coordinate of the base point G.
-let base_y : @bigint.BigInt = @bigint.BigInt::from_string(
-  "483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8",
-  radix=16,
-)
+let base_y : @bigint.BigInt = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8N
 
 ///|
 /// `7`, the `b` of `y^2 = x^3 + 7` — secp256k1's curve equation, whose `a` is

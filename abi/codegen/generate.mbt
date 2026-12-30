@@ -116,7 +116,6 @@ pub fn generate(
 pub fn moon_pkg() -> String {
   (
     $|import {
-    $|  "moonbitlang/core/bigint",
     $|  "moonbitlang/core/debug",
     $|  "poteto0/endor/types",
     $|  "poteto0/endor/abi",
@@ -163,9 +162,10 @@ fn preamble(name : String, errors~ : Bool) -> String {
     $|/// let contract = \{name}::new(address)
     $|/// let at = contract.address()
     $|/// ```
-    $|pub struct \{name} {
-    $|  priv contract : @contract.Contract
-    $|} derive(Eq, @debug.Debug)
+    $|#derive(Eq, @debug.Debug)
+    $|struct \{name} {
+    $|  contract : @contract.Contract
+    $|}
     $|
     $|///|
     $|/// Point at a deployed contract.
@@ -185,7 +185,7 @@ fn preamble(name : String, errors~ : Bool) -> String {
 ///|
 /// What a generated file says about what it does not contain.
 fn skipped_note(skipped : Array[String]) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string("// Not generated from this ABI:\n")
   for line in skipped {
     out.write_string("//   - \{line}\n")

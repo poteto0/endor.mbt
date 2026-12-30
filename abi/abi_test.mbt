@@ -39,7 +39,7 @@ fn refused(f : () -> Unit raise @abi.AbiError) -> String {
 ///|
 /// A word of padding then the digits — how every static value reads.
 fn word(digits : String) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   for _ in 0..<(64 - digits.length()) {
     out.write_char('0')
   }

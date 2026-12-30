@@ -21,11 +21,11 @@
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct CallRequest {
-  priv to : Address
-  priv from : Address?
-  priv data : Hex?
-  priv value : Wei?
+struct CallRequest {
+  to : Address
+  from : Address?
+  data : Hex?
+  value : Wei?
 }
 
 ///|

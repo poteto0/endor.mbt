@@ -119,13 +119,14 @@ async test "an id that never came back fails only its own call" {
 }
 
 ///|
-/// The window closes on `max_size` without waiting out `wait`. The assertion is
-/// that this test finishes: a `wait` of a minute is one nobody sits through.
+/// The window closes on `max_size` without waiting out `wait`. Timed, since a
+/// wake-up that got lost still answers correctly — a whole `wait` later.
 async test "reaching max_size closes the window without waiting" {
   let answered = two_answers()
+  let started = @async.now()
   let transport = on_answers(
     [answered],
-    batch=@provider.BatchPolicy::new(wait=60_000, max_size=2),
+    batch=@provider.BatchPolicy::new(wait=5_000, max_size=2),
     provider => {
       let answers = @provider.request_many(provider, two_reads())
       debug_inspect(
@@ -134,6 +135,7 @@ async test "reaching max_size closes the window without waiting" {
       )
     },
   )
+  assert_true(@async.now() - started < 4_000)
   assert_eq(transport.sent.length(), 1)
 }
 
@@ -246,6 +248,8 @@ async test "a cancelled sender hands the window to the next call" {
     let survivor = group.spawn(() => {
       provider.request(method_name="eth_blockNumber", params=Json::array([]))
     })
+    // both are in the window before the sender leaves it
+    @async.sleep(20)
     doomed.cancel()
     debug_inspect(survivor.wait(), content="String(\"0x2a\")")
   })
@@ -254,6 +258,36 @@ async test "a cancelled sender hands the window to the next call" {
     transport.sent[0],
     content=(
       #|[{"jsonrpc":"2.0","id":2,"method":"eth_blockNumber","params":[]}]
+    ),
+  )
+}
+
+///|
+/// The other side of it: a call that was only waiting gives up, and the batch
+/// that leaves afterwards does not carry the request nobody is waiting for.
+async test "a cancelled waiter is not in the batch that leaves" {
+  let answered =
+    #|[{"jsonrpc":"2.0","id":1,"result":"0x1"}]
+  let transport = FakeTransport::new([answered])
+  let provider = @http.HttpProvider::new(transport).with_batch(
+    @provider.BatchPolicy::new(wait=200),
+  )
+  @async.with_task_group(group => {
+    let sender = group.spawn(() => {
+      provider.request(method_name="eth_chainId", params=Json::array([]))
+    })
+    let doomed = group.spawn(allow_failure=true, () => {
+      provider.request(method_name="eth_blockNumber", params=Json::array([]))
+    })
+    // both are in the window before one of them leaves it
+    @async.sleep(20)
+    doomed.cancel()
+    debug_inspect(sender.wait(), content="String(\"0x1\")")
+  })
+  inspect(
+    transport.sent[0],
+    content=(
+      #|[{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}]
     ),
   )
 }

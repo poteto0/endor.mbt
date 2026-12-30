@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/contract/multicall"
 
 import {
@@ -14,23 +14,23 @@ pub fn default_address() -> @types.Address
 // Errors
 
 // Types and methods
-pub struct Call {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Call
 pub fn Call::new(@contract.PreparedCall, allow_failure? : Bool) -> Self
 
-pub struct Multicall3 {
-  // private fields
-} derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Multicall3
 pub fn Multicall3::address(Self) -> @types.Address
 pub async fn[P : @provider.Provider] Multicall3::aggregate3(Self, P, Array[Call], from? : @types.Address, block? : @types.BlockTag) -> Array[Outcome] raise @contract.ContractError
 pub async fn[P : @provider.Provider] Multicall3::is_deployed(Self, P, block? : @types.BlockTag) -> Bool raise @contract.ContractError
 pub fn Multicall3::new(address? : @types.Address) -> Self
 
+#derive(Eq)
 pub(all) enum Outcome {
   Returned(Array[@types.AbiValue])
   Failed(@contract.ContractError)
-} derive(Eq)
+}
+pub fn Outcome::to_string(Self) -> String
 pub fn Outcome::values(Self) -> Array[@types.AbiValue] raise @contract.ContractError
 pub impl Show for Outcome
 

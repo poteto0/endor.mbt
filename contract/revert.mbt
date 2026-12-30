@@ -29,6 +29,9 @@ pub impl Show for ErrorDef with fn output(self, logger) {
 }
 
 ///|
+pub extend ErrorDef with Show::{to_string}
+
+///|
 /// The four bytes a revert of this error starts with, computed the way a
 /// function selector is — an error and a function are the same signature hashed
 /// the same way.

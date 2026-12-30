@@ -84,7 +84,7 @@ async test "request returns accounts" {
     None => fail("expected provider")
   }
 
-  let mut result = "".to_json()
+  let mut result = Json("")
   @async.with_task_group(_ => {
     result = provider.request(
       method_name="eth_requestAccounts",
@@ -107,7 +107,7 @@ async test "request returns chain id" {
     e => fail("expected provider, but \{e}")
   }
 
-  let mut result = "".to_json()
+  let mut result = Json("")
   @async.with_task_group(_ => {
     result = provider.request(method_name="eth_chainId", params=Json::array([])) catch {
       e => fail("expected success, but \{e}")

@@ -24,6 +24,9 @@ pub impl Show for Inclusion with fn output(self, logger) {
 }
 
 ///|
+pub extend Inclusion with Show::{to_string}
+
+///|
 /// A transaction the chain already knows about, as `eth_getTransactionByHash`
 /// reports it — the state between a `TransactionRequest` and a
 /// `TransactionReceipt`. The only way to see the `nonce` the wallet chose.
@@ -72,6 +75,9 @@ pub(all) struct Transaction {
 pub impl Show for Transaction with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Transaction with Show::{to_string}
 
 ///|
 /// Decode the JSON object `eth_getTransactionByHash` answers with. A `null`

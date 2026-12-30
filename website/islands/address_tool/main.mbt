@@ -8,7 +8,7 @@
 using @element {div, type DomNode}
 
 ///|
-struct View {
+priv struct View {
   typed : @signals.Signal[String]
 }
 
@@ -21,7 +21,7 @@ fn View::new() -> View {
 ///|
 /// What the constructor answered, as one of three shapes: the address, the rule
 /// it broke, or nothing at all for an empty box.
-enum Verdict {
+priv enum Verdict {
   Empty
   Address(@endor.Address)
   Refused(String)
@@ -73,6 +73,7 @@ fn View::render(self : View) -> DomNode {
 }
 
 ///|
+#export_name("hydrate")
 pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
   @element.render_to(
     el,
@@ -80,12 +81,4 @@ pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
       View::new().render(),
     ],
   )
-}
-
-///|
-/// Standalone entry point — see `connect/main.mbt`.
-fn main {
-  if @dom.document().getElementById("endor-demo") is Some(el) {
-    hydrate(el, @jsc.any("standalone"))
-  }
 }

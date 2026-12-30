@@ -27,6 +27,9 @@ pub impl Show for Sponsorship with fn output(self, logger) {
 }
 
 ///|
+pub extend Sponsorship with Show::{to_string}
+
+///|
 /// A transaction's nonce and the nonce an authorization riding in it carries.
 ///
 /// The two are read together because they are one answer: under
@@ -44,6 +47,9 @@ pub(all) struct Nonces {
 pub impl Show for Nonces with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend Nonces with Show::{to_string}
 
 ///|
 /// The two nonces a delegating transaction from this client needs: its own,

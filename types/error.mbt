@@ -45,6 +45,9 @@ pub impl Show for CodecError with fn output(self, logger) {
 }
 
 ///|
+pub extend CodecError with Show::{to_string}
+
+///|
 /// One line to put in front of a person, with no variant name and no decoder
 /// internals in it. `Show` is the developer's view of the same error.
 pub fn CodecError::message(self : CodecError) -> String {
@@ -101,6 +104,9 @@ pub(all) suberror AbiError {
 pub impl Show for AbiError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend AbiError with Show::{to_string}
 
 ///|
 /// One line to put in front of a person. See `CodecError::message`.

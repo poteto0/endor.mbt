@@ -2,8 +2,8 @@
 /// A 256-bit unsigned quantity of wei (smallest ETH unit), backed by `BigInt`.
 /// Carried on the wire as a minimal `0x`-prefixed hex quantity.
 #derive(Eq, Debug)
-pub struct Wei {
-  priv value : BigInt
+struct Wei {
+  value : BigInt
 }
 
 ///|
@@ -35,7 +35,10 @@ pub fn Wei::zero() -> Wei {
 pub fn Wei::from_hex(s : String) -> Wei raise CodecError {
   let body = strip_0x(s)
   guard body.length() > 0 else { raise InvalidHex("empty wei quantity: \{s}") }
-  Wei::{ value: BigInt::from_string(body, radix=16), }
+  let value = @string.parse_bigint(body, radix=16) catch {
+    _ => raise InvalidHex("not a hex wei quantity: \{s}")
+  }
+  Wei::{ value, }
 }
 
 ///|
@@ -72,7 +75,10 @@ pub fn Wei::from_units(
       "\{value} names \{frac_digits.length()} decimals, more than the \{decimals} this holds",
     )
   }
-  Wei::{ value: BigInt::from_string(digits), }
+  let value = @string.parse_bigint(digits) catch {
+    _ => raise InvalidDecimal("not a decimal amount: \{value}")
+  }
+  Wei::{ value, }
 }
 
 ///|
@@ -160,3 +166,6 @@ pub fn Wei::from_json(j : Json) -> Wei raise CodecError {
 pub impl Show for Wei with fn output(self, logger) {
   logger.write_string("Wei(\{self.value})")
 }
+
+///|
+pub extend Wei with Show::{to_string}

@@ -21,11 +21,11 @@
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct PreparedCall {
-  priv to : @types.Address
-  priv calldata : @types.Hex
-  priv outputs : Array[@types.AbiType]
-  priv errors : Array[ErrorDef]
+struct PreparedCall {
+  to : @types.Address
+  calldata : @types.Hex
+  outputs : Array[@types.AbiType]
+  errors : Array[ErrorDef]
 }
 
 ///|

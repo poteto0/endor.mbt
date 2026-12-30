@@ -28,6 +28,9 @@ pub impl Show for EventParam with fn output(self, logger) {
 }
 
 ///|
+pub extend EventParam with Show::{to_string}
+
+///|
 /// An event declaration with everything reading a log needs already worked out:
 /// the canonical signature, the `topics[0]` it hashes to, and which parameters
 /// `data` holds.
@@ -66,6 +69,9 @@ pub struct Event {
 pub impl Show for Event with fn output(self, logger) {
   logger.write_string(self.signature)
 }
+
+///|
+pub extend Event with Show::{to_string}
 
 ///|
 /// Work out a declaration's signature, topic and parameter split, once.

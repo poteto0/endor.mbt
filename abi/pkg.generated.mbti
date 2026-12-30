@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "poteto0/endor/abi"
 
 import {
@@ -29,16 +29,19 @@ pub struct Event {
   topic0 : @types.Hex
   params : Array[EventParam]
   in_data : Array[@types.AbiType]
-  indexed : Int
+  indexed : Int32
 }
 pub fn Event::decode_log(Self, topics~ : Array[@types.Hex], data~ : @types.Hex) -> Array[@types.AbiValue] raise @types.AbiError
 pub fn Event::new(name~ : String, params~ : Array[EventParam]) -> Self raise @types.AbiError
+pub fn Event::to_string(Self) -> String
 pub impl Show for Event
 
+#derive(Eq, @debug.Debug)
 pub(all) struct EventParam {
   ty : @types.AbiType
   indexed : Bool
-} derive(Eq, @debug.Debug)
+}
+pub fn EventParam::to_string(Self) -> String
 pub impl Show for EventParam
 
 // Type aliases

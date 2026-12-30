@@ -101,7 +101,7 @@ test "a scalar at or past the group order is not a key" {
 test "a strict read wants the exact width" {
   let expected = @secp256k1.InvalidLength("need 256 bits")
   rejects(@codec.bytes_of_digits("01"), expected)
-  rejects(Bytes::new(0), expected)
+  rejects(b"", expected)
 }
 
 ///|
@@ -116,7 +116,7 @@ test "a lenient read takes a short scalar" {
     @codec.bytes_of_digits(KEY_ONE),
   )
   assert_eq(short.public_key(), padded.public_key())
-  rejects(Bytes::new(0), @secp256k1.InvalidKey("zero"), strict=false)
+  rejects(b"", @secp256k1.InvalidKey("zero"), strict=false)
 }
 
 ///|

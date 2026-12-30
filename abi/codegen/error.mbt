@@ -34,3 +34,6 @@ pub impl Show for CodegenError with fn output(self, logger) {
     InvalidName(s) => logger.write_string("InvalidName(\{s})")
   }
 }
+
+///|
+pub extend CodegenError with Show::{to_string}

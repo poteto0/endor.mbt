@@ -24,6 +24,9 @@ pub impl Show for WalletError with fn output(self, logger) {
 }
 
 ///|
+pub extend WalletError with Show::{to_string}
+
+///|
 /// One line to put in front of a person. The two wrapped errors already answer
 /// this question, so it is theirs to answer.
 pub fn WalletError::message(self : WalletError) -> String {

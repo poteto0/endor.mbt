@@ -28,6 +28,9 @@ pub impl Show for AccountError with fn output(self, logger) {
 }
 
 ///|
+pub extend AccountError with Show::{to_string}
+
+///|
 /// One line to put in front of a person, with no variant name in it.
 pub fn AccountError::message(self : AccountError) -> String {
   match self {

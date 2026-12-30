@@ -17,8 +17,8 @@
 /// }
 /// ```
 #derive(Eq, Debug)
-pub struct BlockHash {
-  priv inner : String
+struct BlockHash {
+  inner : String
 }
 
 ///|

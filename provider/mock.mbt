@@ -11,16 +11,16 @@
 /// ignore(mock)
 /// ```
 ///
-pub struct MockProvider {
-  priv responses : Map[String, Json]
-  priv errors : Map[String, ProviderError]
-  priv sequences : Map[String, Array[Answer]]
-  priv calls : Array[(String, Json)]
+struct MockProvider {
+  responses : Map[String, Json]
+  errors : Map[String, ProviderError]
+  sequences : Map[String, Array[Answer]]
+  calls : Array[(String, Json)]
   /// Registered event listeners, per event name. The `Int` is the id
   /// `unsubscribe` removes by, so cancelling one of several listeners on the
   /// same event removes exactly that one.
-  priv listeners : Map[String, Array[(Int32, (Json) -> Unit)]]
-  priv mut next_listener_id : Int32
+  listeners : Map[String, Array[(Int32, (Json) -> Unit)]]
+  mut next_listener_id : Int32
 }
 
 ///|
@@ -124,6 +124,9 @@ pub impl Provider for MockProvider with fn request(self, method_name~, params~) 
 }
 
 ///|
+pub extend MockProvider with Provider::{request}
+
+///|
 /// Register a listener in memory. Each one gets an id, so the returned
 /// `Subscription` removes exactly the listener it belongs to and leaves the
 /// others on the same event registered.
@@ -137,6 +140,9 @@ pub impl EventSource for MockProvider with fn subscribe(self, event~, handler~) 
 }
 
 ///|
+pub extend MockProvider with EventSource::{subscribe}
+
+///|
 /// Fire `event` at every listener subscribed to it, in registration order —
 /// what a wallet does when the user switches account or chain.
 ///
@@ -148,7 +154,7 @@ pub impl EventSource for MockProvider with fn subscribe(self, event~, handler~) 
 ///   let mock = @provider.MockProvider::new()
 ///   let seen = []
 ///   let _ = @provider.on_chain_changed(mock, chain => seen.push(chain))
-///   mock.emit(event="chainChanged", payload="0x1".to_json())
+///   mock.emit(event="chainChanged", payload=Json("0x1"))
 ///   inspect(seen[0], content="ChainId(1)")
 /// }
 /// ```

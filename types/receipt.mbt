@@ -18,6 +18,9 @@ pub impl Show for ReceiptStatus with fn output(self, logger) {
 }
 
 ///|
+pub extend ReceiptStatus with Show::{to_string}
+
+///|
 /// What a node knows about a transaction once it is mined
 /// (`eth_getTransactionReceipt`): where it landed, what it cost, whether it
 /// succeeded, and what it emitted. Only a mined transaction has one.
@@ -56,6 +59,9 @@ pub(all) struct TransactionReceipt {
 pub impl Show for TransactionReceipt with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend TransactionReceipt with Show::{to_string}
 
 ///|
 /// Decode the JSON object `eth_getTransactionReceipt` answers with. A `null`

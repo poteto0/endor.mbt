@@ -422,7 +422,7 @@ pub async fn[P : Provider] block_by_number(
   invoke_rpc(
     provider,
     method_name="eth_getBlockByNumber",
-    params=Json::array([block.to_json(), false.to_json()]),
+    params=Json::array([block.to_json(), Json(false)]),
     decode=j => decode_optional(j, @types.Block::from_json),
   )
 }
@@ -450,7 +450,7 @@ pub async fn[P : Provider] block_by_hash(
   invoke_rpc(
     provider,
     method_name="eth_getBlockByHash",
-    params=Json::array([hash.to_json(), false.to_json()]),
+    params=Json::array([hash.to_json(), Json(false)]),
     decode=j => decode_optional(j, @types.Block::from_json),
   )
 }
@@ -693,10 +693,7 @@ pub async fn[P : Provider] wait_for_receipt(
 ///|
 /// Wait one poll interval, or answer `false` once `deadline` has passed. Both
 /// halves of the wait share the deadline, so `timeout` covers the whole call.
-async fn poll_again(
-  deadline : Int64,
-  poll_interval : Int32,
-) -> Bool raise ProviderError {
+async fn poll_again(deadline : Int64, poll_interval : Int32) -> Bool noraise {
   let remaining = deadline - @async.now()
   guard remaining > 0 else { return false }
   // never nap past the deadline
@@ -705,9 +702,7 @@ async fn poll_again(
   } else {
     poll_interval
   }
-  @async.sleep(nap) catch {
-    e => raise Transport("waiting to poll again: \{e}")
-  }
+  pause(nap)
   true
 }
 

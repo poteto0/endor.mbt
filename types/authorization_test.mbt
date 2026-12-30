@@ -127,12 +127,12 @@ fn a_signed_auth() -> @types.SignedAuthorization raise {
 /// copy of it, so what each of them is about is the field it changed.
 fn an_auth_json() -> Map[String, Json] {
   {
-    "chainId": "0x1".to_json(),
-    "address": RECIPIENT.to_lower().to_json(),
-    "nonce": "0x1".to_json(),
-    "yParity": "0x1".to_json(),
-    "r": "0x1".to_json(),
-    "s": "0x2".to_json(),
+    "chainId": Json("0x1"),
+    "address": Json(RECIPIENT.to_lower()),
+    "nonce": Json("0x1"),
+    "yParity": Json("0x1"),
+    "r": Json("0x1"),
+    "s": Json("0x2"),
   }
 }
 
@@ -182,8 +182,12 @@ test "a signed authorization round-trips through JSON" {
 /// denote is what the authorization carries.
 test "a trimmed signature half is read as the word it denotes" {
   let expected = an_auth_json()
-  expected["r"] = "0x0000000000000000000000000000000000000000000000000000000000000001".to_json()
-  expected["s"] = "0x0000000000000000000000000000000000000000000000000000000000000002".to_json()
+  expected["r"] = Json(
+    "0x0000000000000000000000000000000000000000000000000000000000000001",
+  )
+  expected["s"] = Json(
+    "0x0000000000000000000000000000000000000000000000000000000000000002",
+  )
   assert_eq(signed_with({}).to_json(), Json::object(expected))
 }
 
@@ -191,10 +195,7 @@ test "a trimmed signature half is read as the word it denotes" {
 /// Chain id `0` is refused on the way out and read on the way in: an
 /// every-chain authorization a node reports is still an authorization.
 test "chain 0 decodes as the every-chain authorization" {
-  let signed = signed_with({
-    "chainId": "0x0".to_json(),
-    "nonce": "0x7".to_json(),
-  })
+  let signed = signed_with({ "chainId": Json("0x0"), "nonce": Json("0x7") })
   assert_eq(
     signed.authorization(),
     @types.Authorization::any_chain(
@@ -210,7 +211,7 @@ test "chain 0 decodes as the every-chain authorization" {
 /// would wrap into a bit on its way to an `Int`.
 test "a y parity that is not a bit is refused" {
   for parity in ["0x2", "0x1b", "0x100000000"] {
-    try signed_with({ "yParity": parity.to_json() }) |> ignore catch {
+    try signed_with({ "yParity": Json(parity) }) |> ignore catch {
       InvalidValue(_) => ()
       e => fail("expected an invalid value, but not \{e}")
     } noraise {
@@ -222,7 +223,7 @@ test "a y parity that is not a bit is refused" {
 ///|
 /// `r` and `s` are words: something wider is not a signature this can carry.
 test "a signature half wider than a word is refused" {
-  try signed_with({ "r": ("0x" + "11".repeat(33)).to_json() }) |> ignore catch {
+  try signed_with({ "r": Json("0x" + "11".repeat(33)) }) |> ignore catch {
     InvalidLength(_) => ()
     e => fail("expected an invalid length, but not \{e}")
   } noraise {
@@ -261,7 +262,7 @@ test "a high s is refused where the authorization is built" {
 /// signature the SDK did not produce actually arrives by. A zero half is the
 /// other one no key ever produced.
 test "a signature a node reported and the chain will drop is refused" {
-  for edit in [{ "s": ("0x" + HIGH_S).to_json() }, { "r": "0x0".to_json() }] {
+  for edit in [{ "s": Json("0x" + HIGH_S) }, { "r": Json("0x0") }] {
     try signed_with(edit) |> ignore catch {
       InvalidValue(_) => ()
       e => fail("expected an invalid value, but not \{e}")

@@ -31,6 +31,9 @@ pub impl Show for Block with fn output(self, logger) {
 }
 
 ///|
+pub extend Block with Show::{to_string}
+
+///|
 /// Decode the JSON object a block RPC answers with. A `null` answer means the
 /// node does not know the block and is handled by the caller, not here.
 pub fn Block::from_json(j : Json) -> Block raise CodecError {

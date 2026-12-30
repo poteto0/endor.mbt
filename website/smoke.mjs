@@ -3,7 +3,7 @@
  *
  * `just docs-check` proves the code blocks on the pages compile and
  * `just docs-islands` proves the demos compile, but neither proves the built
- * artifact is one the browser can hydrate: a wrong `link` format, an island
+ * artifact is one the browser can hydrate: a wrong `pkgtype`, an island
  * renamed out from under its `<Island name=…>`, a missing asset. Those fail
  * silently — the page renders, and the demo is simply not there.
  *

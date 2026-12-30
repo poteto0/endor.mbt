@@ -42,6 +42,9 @@ pub impl Show for AbiType with fn output(self, logger) {
 }
 
 ///|
+pub extend AbiType with Show::{to_string}
+
+///|
 /// One ABI-encoded value, in the MoonBit shape that matches its `AbiType`.
 ///
 /// `pub(all)` because a decoded value is read, not built by the SDK's rules.
@@ -78,6 +81,9 @@ pub(all) enum AbiValue {
 pub impl Show for AbiValue with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend AbiValue with Show::{to_string}
 
 ///|
 /// `bits` if `uintN` / `intN` can have that width, `InvalidAbiType` otherwise.

@@ -45,14 +45,14 @@ fn node() -> @provider.MockProvider {
 /// the fee it works out is `2 * base + tip`.
 fn a_block() -> Json {
   {
-    "number": "0x1b4".to_json(),
-    "hash": ("0x" + "ab".repeat(32)).to_json(),
-    "parentHash": ("0x" + "cd".repeat(32)).to_json(),
-    "timestamp": "0x687fbc00".to_json(),
-    "miner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".to_json(),
-    "gasLimit": "0x1c9c380".to_json(),
-    "gasUsed": "0x5208".to_json(),
-    "baseFeePerGas": "0x3b9aca00".to_json(),
+    "number": Json("0x1b4"),
+    "hash": Json("0x" + "ab".repeat(32)),
+    "parentHash": Json("0x" + "cd".repeat(32)),
+    "timestamp": Json("0x687fbc00"),
+    "miner": Json("0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"),
+    "gasLimit": Json("0x1c9c380"),
+    "gasUsed": Json("0x5208"),
+    "baseFeePerGas": Json("0x3b9aca00"),
     "transactions": Json::array([]),
   }
 }
@@ -350,7 +350,9 @@ async test "a contract creation must say its own gas" {
 ///|
 /// Run `attempt` and require it to raise `Incomplete` — a field the client was
 /// asked to fill in and could not.
-async fn incomplete(attempt : async () -> Unit raise WalletError) -> Unit {
+async fn incomplete(
+  attempt : async () -> Unit raise @wallet.WalletError,
+) -> Unit {
   try attempt() catch {
     Incomplete(_) => ()
     e => fail("expected Incomplete, but not \{e}")

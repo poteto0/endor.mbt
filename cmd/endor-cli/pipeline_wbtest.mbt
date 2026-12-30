@@ -68,7 +68,7 @@ test "the fixture ABI goes in and a MoonBit package comes out" {
   assert_eq(generate_all(config), 0)
   // named after the file, not after anything inside the ABI
   let code = @fs.read_file_to_string(join(out, "erc20.mbt"))
-  assert_true(code.contains("pub struct Erc20 {"))
+  assert_true(code.contains("struct Erc20 {"))
   assert_true(
     code.contains("pub async fn[P : @provider.Provider] Erc20::balance_of("),
   )

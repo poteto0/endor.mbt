@@ -134,7 +134,7 @@ fn _read_word(data : StringView, at : Int32) -> StringView raise AbiError {
 /// The word at `at` read as an unsigned 256-bit number.
 fn _read_word_as_uint(data : StringView, at : Int32) -> BigInt raise AbiError {
   let word = _read_word(data, at)
-  @string.parse_bigint(word, base=16) catch {
+  @string.parse_bigint(word, radix=16) catch {
     _ => raise InvalidData("not a 256-bit number: \{word}")
   }
 }

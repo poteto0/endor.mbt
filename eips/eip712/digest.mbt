@@ -124,7 +124,7 @@ fn encode_type(
   types : Map[String, Array[TypedDataField]],
   type_name : String,
 ) -> String raise @types.CodecError {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string(struct_signature(types, type_name))
   for name in referenced_type_names(types, type_name) {
     out.write_string(struct_signature(types, name))

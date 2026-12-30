@@ -9,9 +9,9 @@
 /// inspect(call.method_name(), content="eth_chainId")
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct BatchCall {
-  priv method_name : String
-  priv params : Json
+struct BatchCall {
+  method_name : String
+  params : Json
 }
 
 ///|
@@ -68,8 +68,8 @@ pub async fn[P : Provider] request_many(
   })
   // An empty batch spawns nothing, so it answers `[]` without a round trip.
   @async.all(tasks[:], max_concurrent?) catch {
-    // Each task keeps its own failure, so nothing but a cancellation of the
-    // group gets out this way.
-    e => raise Transport("the batch was cancelled: \{e}")
+    // Each task keeps its own failure and a cancellation is no error, so this
+    // answers for the type `@async.all` declares and nothing else.
+    e => raise Transport("the batch failed: \{e}")
   }
 }

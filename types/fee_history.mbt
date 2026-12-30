@@ -33,6 +33,9 @@ pub impl Show for FeeHistory with fn output(self, logger) {
 }
 
 ///|
+pub extend FeeHistory with Show::{to_string}
+
+///|
 /// Decode the JSON object `eth_feeHistory` answers with.
 ///
 /// A node may answer with a *shorter* range than was asked for — it has no

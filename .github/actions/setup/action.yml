@@ -17,7 +17,7 @@ runs:
     - name: Set up MoonBit
       shell: bash
       env:
-        MOONBIT_INSTALL_VERSION: 0.10.6+80dc50f24
+        MOONBIT_INSTALL_VERSION: 1.0.0-rc3+59b6157b9
       run: |
         curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
         echo "$HOME/.moon/bin" >> $GITHUB_PATH

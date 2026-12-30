@@ -21,9 +21,9 @@
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct Contract {
-  priv at : @types.Address
-  priv errors : Array[ErrorDef]
+struct Contract {
+  at : @types.Address
+  errors : Array[ErrorDef]
 }
 
 ///|

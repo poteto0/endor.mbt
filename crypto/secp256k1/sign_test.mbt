@@ -173,12 +173,7 @@ fn add_256(a : Bytes, b : Bytes) -> String {
 ///|
 test "a digest that is not 32 bytes is refused" {
   let key = @secp256k1.PrivateKey::from_bytes(@codec.bytes_of_digits(TEST_PRIV))
-  for
-    wrong in [
-      Bytes::new(0),
-      @codec.bytes_of_digits("01"),
-      Bytes::make(33, b'\x01'),
-    ] {
+  for wrong in [b"", @codec.bytes_of_digits("01"), Bytes::make(33, b'\x01')] {
     try key.sign(wrong) |> ignore catch {
       e => assert_eq(e, @secp256k1.InvalidLength("digest must be 256 bits"))
     } noraise {

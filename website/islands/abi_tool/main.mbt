@@ -8,7 +8,7 @@
 using @element {div, text, type DomNode}
 
 ///|
-struct View {
+priv struct View {
   signature : @signals.Signal[String]
 }
 
@@ -51,6 +51,7 @@ fn View::render(self : View) -> DomNode {
 }
 
 ///|
+#export_name("hydrate")
 pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
   @element.render_to(
     el,
@@ -58,12 +59,4 @@ pub fn hydrate(el : @dom.Element, _state : @jsc.Any) -> Unit {
       View::new().render(),
     ],
   )
-}
-
-///|
-/// Standalone entry point — see `connect/main.mbt`.
-fn main {
-  if @dom.document().getElementById("endor-demo") is Some(el) {
-    hydrate(el, @jsc.any("standalone"))
-  }
 }

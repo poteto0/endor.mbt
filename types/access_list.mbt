@@ -6,15 +6,18 @@
 /// something on the list is charged the warm price instead of the cold one —
 /// and a wrong list costs gas but never changes what the transaction does.
 #derive(Eq, Debug)
-pub struct AccessListItem {
-  priv address : Address
-  priv storage_keys : Array[Hex]
+struct AccessListItem {
+  address : Address
+  storage_keys : Array[Hex]
 }
 
 ///|
 pub impl Show for AccessListItem with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend AccessListItem with Show::{to_string}
 
 ///|
 /// The list a transaction carries. A slot on it is warm from the start; an
@@ -139,6 +142,9 @@ pub(all) struct AccessListEstimate {
 pub impl Show for AccessListEstimate with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
+
+///|
+pub extend AccessListEstimate with Show::{to_string}
 
 ///|
 /// Decode the JSON object `eth_createAccessList` answers with.

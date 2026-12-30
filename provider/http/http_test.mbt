@@ -82,7 +82,7 @@ async test "a call is framed as JSON-RPC 2.0, and params ride along verbatim" {
     provider => {
       let balance = provider.request(
         method_name="eth_getBalance",
-        params=Json::array(["0xabc".to_json(), "latest".to_json()]),
+        params=Json::array([Json("0xabc"), Json("latest")]),
       )
       debug_inspect(balance, content="String(\"0x0\")")
       let _ = provider.request(
@@ -152,7 +152,7 @@ async test "a null result is an answer, not a failure" {
   let _ = on_answers(["{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":null}"], provider => {
     let result = provider.request(
       method_name="eth_getTransactionReceipt",
-      params=Json::array(["0xdead".to_json()]),
+      params=Json::array([Json("0xdead")]),
     )
     assert_eq(result, Json::null())
   })

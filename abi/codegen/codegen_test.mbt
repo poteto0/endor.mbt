@@ -270,9 +270,9 @@ test "generate: an event becomes a decoder as well" {
         #|  let values = @abi.decode_log(
         #|    name="Transfer",
         #|    params=[
-        #|      { ty: Address, indexed: true },
-        #|      { ty: Address, indexed: true },
-        #|      { ty: Uint(256), indexed: false },
+        #|      { ty: Address, indexed: true, },
+        #|      { ty: Address, indexed: true, },
+        #|      { ty: Uint(256), indexed: false, },
         #|    ],
         #|    topics=log.topics,
         #|    data=log.data,
@@ -387,7 +387,7 @@ test "generate: nothing comes of a constructor" {
 ///|
 test "generate: the struct is named as asked" {
   let out = @codegen.generate("MyToken", erc20_abi)
-  assert_true(out.code.contains("pub struct MyToken {"))
+  assert_true(out.code.contains("struct MyToken {"))
   assert_true(
     out.code.contains(
       "pub fn MyToken::new(address : @types.Address) -> MyToken",
@@ -1163,7 +1163,7 @@ test "generate: an artifact deploys through @contract.deploy" {
         #|    inputs=[Uint(256)],
         #|    args=[Uint(start)],
         #|  )
-        #|  Counter::{ contract: deployed }
+        #|  Counter::{ contract: deployed, }
         #|}
       ),
     ),
@@ -1255,7 +1255,7 @@ test "generate: a contract that declares no constructor still deploys" {
         #|    from~,
         #|    bytecode=Bare::creation_code(),
         #|  )
-        #|  Bare::{ contract: deployed }
+        #|  Bare::{ contract: deployed, }
         #|}
       ),
     ),
@@ -1526,8 +1526,8 @@ test "generate: the errors a contract declares are generated" {
     out.code.contains(
       "pub fn Vault::errors() -> Array[@contract.ErrorDef] {\n" +
       "  [\n" +
-      "    { name: \"InsufficientBalance\", inputs: [Uint(256), Uint(256)] },\n" +
-      "    { name: \"Unauthorized\", inputs: [] },\n" +
+      "    { name: \"InsufficientBalance\", inputs: [Uint(256), Uint(256)], },\n" +
+      "    { name: \"Unauthorized\", inputs: [], },\n" +
       "  ]\n" +
       "}\n",
     ),

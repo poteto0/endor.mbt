@@ -18,8 +18,8 @@
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct Erc20 {
-  priv contract : @contract.Contract
+struct Erc20 {
+  contract : @contract.Contract
 }
 
 ///|

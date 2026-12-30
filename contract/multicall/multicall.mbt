@@ -19,8 +19,8 @@
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct Multicall3 {
-  priv at : @types.Address
+struct Multicall3 {
+  at : @types.Address
 }
 
 ///|
@@ -113,9 +113,9 @@ pub async fn[P : @provider.Provider] Multicall3::is_deployed(
 /// }
 /// ```
 #derive(Eq, @debug.Debug)
-pub struct Call {
-  priv prepared : @contract.PreparedCall
-  priv allow_failure : Bool
+struct Call {
+  prepared : @contract.PreparedCall
+  allow_failure : Bool
 }
 
 ///|
@@ -155,6 +155,9 @@ pub impl Show for Outcome with fn output(self, logger) {
     Failed(e) => logger.write_string("Failed(\{e})")
   }
 }
+
+///|
+pub extend Outcome with Show::{to_string}
 
 ///|
 /// The values, or the failure raised.

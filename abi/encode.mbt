@@ -73,7 +73,7 @@ fn _encode_block(
       heads.push(_encode_value(t, values[i]))
     }
   }
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   for part in heads {
     out.write_string(part)
   }

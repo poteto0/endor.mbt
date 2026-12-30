@@ -33,6 +33,9 @@ pub impl Show for Log with fn output(self, logger) {
 }
 
 ///|
+pub extend Log with Show::{to_string}
+
+///|
 /// Decode the JSON object a node answers with inside a receipt's `logs`.
 pub fn Log::from_json(j : Json) -> Log raise CodecError {
   let fields = json_object(j, what="log")

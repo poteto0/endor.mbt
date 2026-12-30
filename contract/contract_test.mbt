@@ -12,7 +12,9 @@ async test "can call contract" {
   @async.with_task_group(_ => {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_call",
-      response="0x00000000000000000000000000000000000000000000000000000000000003e8".to_json(),
+      response=Json(
+        "0x00000000000000000000000000000000000000000000000000000000000003e8",
+      ),
     )
 
     let contract = @contract.Contract::new(test_address())
@@ -60,7 +62,7 @@ async test "error on invalid contract call result" {
     let provider : @provider.MockProvider = @provider.MockProvider::new().on(
       method_name="eth_call",
       // odd hex
-      response="0x3e8".to_json(),
+      response=Json("0x3e8"),
     )
 
     let contract = @contract.Contract::new(test_address())

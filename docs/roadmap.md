@@ -24,7 +24,7 @@ L1 が SDK の価値の中心で、L2 は「何がコアか」を決める。こ
 
 UI ライブラリへの統合は長期目標に**含めない**。`mizchi/luna` は
 `examples/demo/` という独立モジュール内だけの依存であり、SDK 本体は
-`moonbitlang/async` 以外に依存しない（`moon.mod` の `exclude` コメント参照）。
+`moonbitlang/async` 以外に依存しない（`.moonignore` のコメント参照）。
 リアクティブに使いたい要求は、イベント API をプレーンなコールバック +
 unsubscribe ハンドルとして公開することで満たす — 購読側でラップできる形にする、
 という [#16](https://github.com/poteto0/endor.mbt/issues/16) の設計制約に落ちる。

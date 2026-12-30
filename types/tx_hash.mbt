@@ -15,8 +15,8 @@
 /// )
 /// ```
 #derive(Eq, Debug)
-pub struct TxHash {
-  priv inner : String
+struct TxHash {
+  inner : String
 }
 
 ///|

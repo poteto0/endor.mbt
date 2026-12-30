@@ -34,6 +34,9 @@ pub impl Show for CurveError with fn output(self, logger) {
 }
 
 ///|
+pub extend CurveError with Show::{to_string}
+
+///|
 /// One line to put in front of a person, with no variant name in it. `Show` is
 /// the developer's view of the same error.
 pub fn CurveError::message(self : CurveError) -> String {

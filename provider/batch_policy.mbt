@@ -4,9 +4,9 @@
 /// rule is not a breaking change.
 ///
 /// A transport that cannot fold — a browser wallet — ignores it.
-pub struct BatchPolicy {
-  priv wait : Int32
-  priv max_size : Int32
+struct BatchPolicy {
+  wait : Int32
+  max_size : Int32
 }
 
 ///|
